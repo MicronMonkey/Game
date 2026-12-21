@@ -1492,31 +1492,31 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	// music / ambience / sfx / voice all go through files first and WebAudio
 	// synthesis is only a fallback.
 	const AUDIO_FILES = {
-		musicPrologue: window.__WG_ASSET_001,
-		musicChapter: window.__WG_ASSET_002,
+		musicPrologue: window.__WG_ASSET_002,
+		musicChapter: window.__WG_ASSET_003,
 		amb: {
-			cafeteria: window.__WG_ASSET_003,
-			office: window.__WG_ASSET_004,
-			studio: window.__WG_ASSET_005,
-			home: window.__WG_ASSET_006,
-			plaza: window.__WG_ASSET_007
+			cafeteria: window.__WG_ASSET_004,
+			office: window.__WG_ASSET_005,
+			studio: window.__WG_ASSET_006,
+			home: window.__WG_ASSET_007,
+			plaza: window.__WG_ASSET_008
 		},
 		sfx: {
-			click: window.__WG_ASSET_008,
-			notify: window.__WG_ASSET_009,
-			tick: window.__WG_ASSET_010,
-			glitch: window.__WG_ASSET_011,
-			thud: window.__WG_ASSET_012,
-			paper: window.__WG_ASSET_013,
-			quest: window.__WG_ASSET_014,
-			sent: window.__WG_ASSET_015,
-			cloth: window.__WG_ASSET_016,
-			phoneOpen: window.__WG_ASSET_017,
-			phoneClose: window.__WG_ASSET_018,
-			alarm: window.__WG_ASSET_019,
-			door: window.__WG_ASSET_020,
-			footstep: window.__WG_ASSET_021,
-			test: window.__WG_ASSET_022
+			click: window.__WG_ASSET_009,
+			notify: window.__WG_ASSET_010,
+			tick: window.__WG_ASSET_011,
+			glitch: window.__WG_ASSET_012,
+			thud: window.__WG_ASSET_013,
+			paper: window.__WG_ASSET_014,
+			quest: window.__WG_ASSET_015,
+			sent: window.__WG_ASSET_016,
+			cloth: window.__WG_ASSET_017,
+			phoneOpen: window.__WG_ASSET_018,
+			phoneClose: window.__WG_ASSET_019,
+			alarm: window.__WG_ASSET_020,
+			door: window.__WG_ASSET_021,
+			footstep: window.__WG_ASSET_022,
+			test: window.__WG_ASSET_023
 		}
 	};
 	function makeAudioEl(src, loop, vol) {
@@ -1534,25 +1534,25 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	const ambAudio = makeAudioEl("", true, .65);
 	// Layer 2 of the room: fluorescent / air-conditioning hum under the
 	// zone ambience, so interiors never sound like a single flat loop.
-	const humAudio = makeAudioEl(window.__WG_ASSET_023, true, 0);
+	const humAudio = makeAudioEl(window.__WG_ASSET_024, true, 0);
 	let musicActive = musicAudio, musicIdle = musicAudioB, musicFade = null;
 	let musicDuck = 1, ambDuck = 1, musicBeat = 1, musicBeatUntil = 0;
 	const volOf = (k, d) => Math.max(0, Math.min(1, settings[k] ?? d));
 	const ONESHOT_FILES = {
-		ding: window.__WG_ASSET_024,
-		copier: window.__WG_ASSET_025,
-		buzz: window.__WG_ASSET_026,
-		clink: window.__WG_ASSET_027,
-		keys: window.__WG_ASSET_028,
-		pa: window.__WG_ASSET_029,
-		murmur: window.__WG_ASSET_030,
-		chair: window.__WG_ASSET_031,
-		shuttle: window.__WG_ASSET_032,
-		scooter: window.__WG_ASSET_033,
-		train: window.__WG_ASSET_034,
-		store: window.__WG_ASSET_035,
-		griddle: window.__WG_ASSET_036,
-		sax: window.__WG_ASSET_037
+		ding: window.__WG_ASSET_025,
+		copier: window.__WG_ASSET_026,
+		buzz: window.__WG_ASSET_027,
+		clink: window.__WG_ASSET_028,
+		keys: window.__WG_ASSET_029,
+		pa: window.__WG_ASSET_030,
+		murmur: window.__WG_ASSET_031,
+		chair: window.__WG_ASSET_032,
+		shuttle: window.__WG_ASSET_033,
+		scooter: window.__WG_ASSET_034,
+		train: window.__WG_ASSET_035,
+		store: window.__WG_ASSET_036,
+		griddle: window.__WG_ASSET_037,
+		sax: window.__WG_ASSET_038
 	};
 	const oneshotEls = {};
 	Object.keys(ONESHOT_FILES).forEach((k) => { oneshotEls[k] = makeAudioEl(ONESHOT_FILES[k], false, .5); });
@@ -1880,7 +1880,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 		const token = ++voicePrimeToken;
 		try {
 			voiceAudio.muted = true;
-			voiceAudio.src = window.__WG_ASSET_038;
+			voiceAudio.src = window.__WG_ASSET_039;
 			const p = voiceAudio.play();
 			if (p && p.then) p.then(() => {
 				if (token !== voicePrimeToken || voiceSpeakingId) return;
@@ -6644,77 +6644,77 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	// Lines without a file yet get a soft murmur pad, never a robot voice.
 	const INNER_VOICES = {
 		an: [
-			{ text: "條文到底什麼時候公布……", file: "inner-an-0.mp3", planned: window.__WG_ASSET_039, stage: 1 },
-			{ text: "那篇留言，我不敢按讚。", file: "inner-an-1.mp3", planned: window.__WG_ASSET_040, stage: 1 },
+			{ text: "條文到底什麼時候公布……", file: "inner-an-0.mp3", planned: window.__WG_ASSET_040, stage: 1 },
+			{ text: "那篇留言，我不敢按讚。", file: "inner-an-1.mp3", planned: window.__WG_ASSET_041, stage: 1 },
 			{ text: "這樣我比較安心一點。", file: "a03-1-r0-0.mp3", stage: 2 },
-			{ text: "先弄清楚，再決定。", file: "inner-an-2.mp3", planned: window.__WG_ASSET_041, stage: -1 },
-			{ text: "被自己人先簽掉，真的很難吞。", file: "inner-an-3.mp3", planned: window.__WG_ASSET_042, stage: 1 },
-			{ text: "近日到底是哪一日……", file: null, stage: 1 }
+			{ text: "先弄清楚，再決定。", file: "inner-an-2.mp3", planned: window.__WG_ASSET_042, stage: -1 },
+			{ text: "被自己人先簽掉，真的很難吞。", file: "inner-an-3.mp3", planned: window.__WG_ASSET_043, stage: 1 },
+			{ text: "近日到底是哪一日……", file: "inner-an-4.mp3", planned: window.__WG_ASSET_044, stage: 1 }
 		],
 		hao: [
 			{ text: "我那天夜班，去了也來不及。", file: "a03-2-00.mp3", stage: -1 },
-			{ text: "委託書要找誰簽比較安心……", file: "inner-hao-0.mp3", planned: window.__WG_ASSET_043, stage: 1 },
-			{ text: "夜班下班還要回群組。", file: "inner-hao-1.mp3", planned: window.__WG_ASSET_044, stage: -1 },
-			{ text: "桃園可以，我們為什麼不行？", file: "inner-hao-2.mp3", planned: window.__WG_ASSET_045, stage: 1 },
-			{ text: "我只是想看一眼簽了什麼。", file: null, stage: 1 }
+			{ text: "委託書要找誰簽比較安心……", file: "inner-hao-0.mp3", planned: window.__WG_ASSET_045, stage: 1 },
+			{ text: "夜班下班還要回群組。", file: "inner-hao-1.mp3", planned: window.__WG_ASSET_046, stage: -1 },
+			{ text: "桃園可以，我們為什麼不行？", file: "inner-hao-2.mp3", planned: window.__WG_ASSET_047, stage: 1 },
+			{ text: "我只是想看一眼簽了什麼。", file: "inner-hao-3.mp3", planned: window.__WG_ASSET_048, stage: 1 }
 		],
 		zhe: [
-			{ text: "來源有標好，我才敢放上去。", file: "inner-zhe-0.mp3", planned: window.__WG_ASSET_046, stage: -1 },
-			{ text: "好累……但還不能放著不管。", file: "inner-zhe-1.mp3", planned: window.__WG_ASSET_047, stage: 1 },
-			{ text: "今晚換我先睡一下。", file: "inner-zhe-2.mp3", planned: window.__WG_ASSET_048, stage: 2 }
+			{ text: "來源有標好，我才敢放上去。", file: "inner-zhe-0.mp3", planned: window.__WG_ASSET_049, stage: -1 },
+			{ text: "好累……但還不能放著不管。", file: "inner-zhe-1.mp3", planned: window.__WG_ASSET_050, stage: 1 },
+			{ text: "今晚換我先睡一下。", file: "inner-zhe-2.mp3", planned: window.__WG_ASSET_051, stage: 2 }
 		],
 		yun: [
 			{ text: "先聽完，再回應。", file: "amb-yun-0.mp3", stage: -1 },
 			{ text: "解任可以討論，不是禁忌。", file: "amb-yun-1.mp3", stage: -1 },
-			{ text: "他只是怕被丟下而已。", file: "inner-yun-0.mp3", planned: window.__WG_ASSET_049, stage: 1 }
+			{ text: "他只是怕被丟下而已。", file: "inner-yun-0.mp3", planned: window.__WG_ASSET_052, stage: 1 }
 		],
 		lin: [
-			{ text: "關係企業工會申請填了，錢也繳了欸。", file: null, stage: 1 },
-			{ text: "證書還沒下來，這樣我算那邊的會員嗎？", file: null, stage: 1 },
-			{ text: "新聞又在亂寫了。", file: "inner-lin-0.mp3", planned: window.__WG_ASSET_050, stage: 1 }
+			{ text: "關係企業工會申請填了，錢也繳了欸。", file: "inner-lin-1.mp3", planned: window.__WG_ASSET_053, stage: 1 },
+			{ text: "證書還沒下來，這樣我算那邊的會員嗎？", file: "inner-lin-2.mp3", planned: window.__WG_ASSET_054, stage: 1 },
+			{ text: "新聞又在亂寫了。", file: "inner-lin-0.mp3", planned: window.__WG_ASSET_055, stage: 1 }
 		],
 		mei: [
 			{ text: "先吃飽，腦袋才轉得動。", file: "amb-mei-0.mp3", stage: -1 },
 			{ text: "今天的湯不錯，多喝一碗。", file: "amb-mei-1.mp3", stage: -1 },
-			{ text: "大家最近都吃得好快。", file: "inner-mei-0.mp3", planned: window.__WG_ASSET_051, stage: 1 }
+			{ text: "大家最近都吃得好快。", file: "inner-mei-0.mp3", planned: window.__WG_ASSET_056, stage: 1 }
 		],
 		cf: [
 			{ text: "秘密投票，真的不會被知道嗎？", file: "a05-1-00.mp3", stage: 1 },
-			{ text: "你有看到那篇嗎？留言超誇張。", file: "inner-cf-0.mp3", planned: window.__WG_ASSET_052, stage: 1 }
+			{ text: "你有看到那篇嗎？留言超誇張。", file: "inner-cf-0.mp3", planned: window.__WG_ASSET_057, stage: 1 }
 		],
 		clerk: [
-			{ text: "夜班的人都這時間來買咖啡。", file: "inner-clerk-0.mp3", planned: window.__WG_ASSET_053, stage: -1 },
-			{ text: "那張海報，貼歪了啦。", file: "inner-clerk-1.mp3", planned: window.__WG_ASSET_054, stage: -1 }
+			{ text: "夜班的人都這時間來買咖啡。", file: "inner-clerk-0.mp3", planned: window.__WG_ASSET_058, stage: -1 },
+			{ text: "那張海報，貼歪了啦。", file: "inner-clerk-1.mp3", planned: window.__WG_ASSET_059, stage: -1 }
 		],
 		auntie: [
-			{ text: "先吃飽，才有力氣講話。", file: "inner-auntie-0.mp3", planned: window.__WG_ASSET_055, stage: -1 },
-			{ text: "豆漿要不要加蛋？", file: "inner-auntie-1.mp3", planned: window.__WG_ASSET_056, stage: -1 }
+			{ text: "先吃飽，才有力氣講話。", file: "inner-auntie-0.mp3", planned: window.__WG_ASSET_060, stage: -1 },
+			{ text: "豆漿要不要加蛋？", file: "inner-auntie-1.mp3", planned: window.__WG_ASSET_061, stage: -1 }
 		],
 		wu: [
-			{ text: "天氣變了，記得加外套。", file: "inner-wu-0.mp3", planned: window.__WG_ASSET_057, stage: -1 },
-			{ text: "慢慢走，安全第一。", file: "inner-wu-1.mp3", planned: window.__WG_ASSET_058, stage: -1 }
+			{ text: "天氣變了，記得加外套。", file: "inner-wu-0.mp3", planned: window.__WG_ASSET_062, stage: -1 },
+			{ text: "慢慢走，安全第一。", file: "inner-wu-1.mp3", planned: window.__WG_ASSET_063, stage: -1 }
 		],
 		chair: [
-			{ text: "近日會說明，先不要急。", file: "inner-chair-0.mp3", planned: window.__WG_ASSET_059, stage: 1 }
+			{ text: "近日會說明，先不要急。", file: "inner-chair-0.mp3", planned: window.__WG_ASSET_064, stage: 1 }
 		],
 		tychair: [
-			{ text: "程序先查清楚，話才說得穩。", file: "inner-tychair-0.mp3", planned: window.__WG_ASSET_060, stage: -1 },
-			{ text: "一題一題回答，不要躲。", file: "inner-tychair-1.mp3", planned: window.__WG_ASSET_061, stage: 1 }
+			{ text: "程序先查清楚，話才說得穩。", file: "inner-tychair-0.mp3", planned: window.__WG_ASSET_065, stage: -1 },
+			{ text: "一題一題回答，不要躲。", file: "inner-tychair-1.mp3", planned: window.__WG_ASSET_066, stage: 1 }
 		],
 		zhou: [
-			{ text: "專案節點還是要顧。", file: null, planned: "assets/voice/inner-zhou-0.mp3", stage: -1 }
+			{ text: "專案節點還是要顧。", file: "inner-zhou-0.mp3", planned: window.__WG_ASSET_067, stage: -1 }
 		],
 		cm: [
-			{ text: "公式攤開來講，才有辦法判斷。", file: null, planned: "assets/voice/inner-cm-0.mp3", stage: -1 },
-			{ text: "發文前，先想三遍。", file: null, planned: "assets/voice/inner-cm-1.mp3", stage: 1 },
-			{ text: "不要一次性，要公式透明。", file: null, planned: "assets/voice/inner-cm-2.mp3", stage: 1 }
+			{ text: "公式攤開來講，才有辦法判斷。", file: "inner-cm-0.mp3", planned: window.__WG_ASSET_068, stage: -1 },
+			{ text: "發文前，先想三遍。", file: "inner-cm-1.mp3", planned: window.__WG_ASSET_069, stage: 1 },
+			{ text: "不要一次性，要公式透明。", file: "inner-cm-2.mp3", planned: window.__WG_ASSET_070, stage: 1 }
 		],
 		reporter: [
-			{ text: "等一下先問條文公開時間。", file: null, planned: "assets/voice/inner-reporter-0.mp3", stage: 1 }
+			{ text: "等一下先問條文公開時間。", file: "inner-reporter-0.mp3", planned: window.__WG_ASSET_071, stage: 1 }
 		],
 		crossing: [
-			{ text: "交通車快到了，用跑的。", file: null, planned: "assets/voice/inner-crossing-0.mp3", stage: -1 },
-			{ text: "我也想去，可是排班……", file: null, planned: "assets/voice/inner-crossing-1.mp3", stage: 1 }
+			{ text: "交通車快到了，用跑的。", file: "inner-crossing-0.mp3", planned: window.__WG_ASSET_072, stage: -1 },
+			{ text: "我也想去，可是排班……", file: "inner-crossing-1.mp3", planned: window.__WG_ASSET_073, stage: 1 }
 		]
 	};
 	const OVERHEARD = [
@@ -7761,8 +7761,8 @@ ${tile(state.energy, "精力")}
 	}
 	// Scripted conversation: each spoken line has its own pre-recorded voice file.
 	// Narration lines (speaker "") are text only and never voiced.
-	const SCRIPT = {"A01-1": {"lines": [["", "「嗶——嗶——」手機螢幕亮著，群組炸了。有人問：「那天我值班，到底能不能委託啊？」另一個人回：「協議都簽了，還能怎樣？」", null], ["hero", "唔……先起床啦。咖啡還沒喝，腦袋根本還沒開機。", "a01-1-01.mp3"]], "resp": [[["hero", "水滾了。好，今天慢慢來，一件一件弄清楚就好。", "a01-1-r0-0.mp3"]], [["hero", "再五分鐘……好啦好啦，起來了。", "a01-1-r1-0.mp3"]]]}, "A01-2": {"lines": [["", "鑰匙、識別證、手機。手機又震了一下。", null], ["", "同事傳來：「我有填關係企業工會的申請、也繳錢了，可是成立證書還沒下來……這樣我算那邊的會員嗎？」", null], ["hero", "我回他一下喔……申請繳費都做了，超過 8,000 人加入，證書卡在主管機關，不是你的問題啦。", null], ["hero", "簡訊會趕在年底前給大家，別自己嚇自己啦。", "a01-2-03.mp3"]], "resp": [[["", "巷口早餐店已經排隊了。大家都在趕時間，也都在想同一件事。", null]]]}, "A02-1": {"lines": [["", "「嗶。」打卡成功。", null], ["lin", "學長，我每月都有扣會費欸，可是沒收到通知……", "a02-1-01.mp3"], ["lin", "這樣我算會員嗎？那天……能去嗎？", "a02-1-02.mp3"], ["hero", "有加入、有繳費，就是會員啦，放心。", null], ["hero", "通知簡訊會趕在年底前寄給大家，你先不用擔心這個。", null], ["lin", "喔——那就好，嚇我一跳。", null]], "resp": [[["zhou", "早啊，今天節點要顧一下喔。", null], ["hero", "好，我先確認一下順序。", null]], [["", "你拍拍小林的肩。身分先確認好，後面才談得下去。", null]]]}, "A02-2": {"lines": [["", "螢幕上待辦排了一排。", null], ["cm", "獎金到底怎麼算的，應該公開講清楚吧……", null], ["hero", "嗯……怎麼算，我也不知道欸。", null], ["hero", "但「講清楚」這件事，本身就是大家在爭的嘛。先做事，午餐再聊啦。", null]], "resp": [[["", "清單一格一格打勾。肚子開始叫了——午餐時間到。", null]], [["lin", "原來是這樣喔，謝謝學長！", null], ["hero", "吃飯再聊啦，我請你喝湯。", null]]]}, "A03-1": {"lines": [["an", "欸，我問你喔……", "a03-1-00.mp3"], ["an", "如果我去開會，會不會被知道啊？考績會不會被影響？", "a03-1-01.mp3"], ["an", "我不是不想管啦，我是怕被貼標籤。", "a03-1-02.mp3"], ["an", "又怕自己什麼都沒弄清楚，就被推著走。", "a03-1-03.mp3"], ["hero", "投票是無記名的啦，票不會連回是誰投的。", "a03-1-04.mp3"], ["hero", "去不去、怎麼去，我們先把資訊看清楚嘛。", "a03-1-05.mp3"], ["hero", "你再自己決定，好不好？", "a03-1-06.mp3"]], "resp": [[["an", "這樣我比較安心。謝謝你沒有催我啦。", "a03-1-r0-0.mp3"]], [["", "小安低下頭扒飯，沒再說話。催人表態，常常只是把人推遠。", null]], [["", "她說了好多。被好好聽完，本身就是一種支持。湯還是熱的。", null]]]}, "A03-2": {"lines": [["hao", "我那天夜班啦，去了也來不及。", "a03-2-00.mp3"], ["hao", "委託到底可不可以？委託給誰？寫錯會不會不算啊？", "a03-2-01.mp3"], ["hero", "來，我們實際填一次，你就懂了啦。", "a03-2-02.mp3"], ["hero", "委託書要寫清楚喔：委託人、受託人、會議名稱跟日期。", "a03-2-03.mp3"], ["hero", "簽名蓋章，交給你信任、確定會到場的會員就好。", "a03-2-04.mp3"], ["hero", "委託出席，有算進成會人數喔。", "a03-2-05.mp3"], ["hero", "所以要委託給信得過的人，事前先講好你的意思啦。", "a03-2-06.mp3"], ["hao", "那協議都簽了，還能怎樣？", "a03-2-07.mp3"], ["hero", "還沒進行追認喔。", "a03-2-08.mp3"], ["hero", "還沒追認，就是還沒定案嘛。會員的討論跟表決，才有意義啊。", "a03-2-09.mp3"]], "resp": [[["hao", "原來沒那麼難。謝啦，這碗麵我請。", "a03-2-r0-0.mp3"]], [["hao", "你剛不是說還沒追認嗎？", "a03-2-r1-0.mp3"], ["hero", "對對，還沒追認，就還沒定案啦。", "a03-2-r1-1.mp3"]], [["hao", "也對啦。吃完，你再陪我填一次喔。", "a03-2-r2-0.mp3"]]]}, "A04-1": {"lines": [["", "手機震個不停。群組裡兩種說法吵成一團。", null], ["an", "那之前填的意向調查，算投票嗎？", null], ["hero", "那個是先問大家意向啦，不等於正式決議。", null], ["hero", "正式的要開會、成會、照門檻表決，才算數喔。", null], ["", "想深入看，手機裡的勞權手冊跟事件庫都在，不用現在背起來。", null]], "resp": [[["an", "有來源的我才敢看。", null], ["", "查證，比轉傳重要。", null]]]}, "A05-1": {"lines": [["cf", "秘密投票，真的不會被知道投給誰嗎？", "a05-1-00.mp3"], ["hero", "無記名，就是票跟人連不起來啦。", null], ["hero", "有票號，不代表能查到你。關鍵是能不能連回身分嘛。", null], ["cm", "那代表選出來，到底能幹嘛？", null], ["hero", "代表是會員選出來、在代表大會替大家表決的人喔。代表過半站在哪邊，會影響協議追認過不過。", null], ["hero", "所以代表選舉，不是投心安的啦。", null], ["cf", "那會員大會呢？只有否決協議嗎？", "a05-1-07.mp3"], ["cf", "解任這種話，可以講嗎？", "a05-1-08.mp3"], ["hero", "會員大會是會員自己直接表決啦，可以討論公開協議、拒絕追認、理監事解任、改選、重啟協商。", null], ["hero", "依章程跟議程走就好。解任不是禁忌啦。", null], ["cm", "那到底代表大會說了算，還是會員大會說了算？", null], ["hero", "這正是要依章程跟工會法核對的爭點，我不能替你宣布答案啦。重點是兩邊都要參與，不要等定案了才問嘛。", null], ["", "成會要多少人？親自到場的，加上有效委託的，要超過全體會員的一半。", null]], "resp": [[["", "先看人、看政見，再決定。投票那天，心裡才有底。", null]], [["", "原來大家問的都差不多。疑問講出來，答案慢慢拼齊。", null]], [["", "觀望不等於不在乎。把自己顧好，明天再想也來得及。", null]], [["", "事情一件一件來。工作收尾，心也比較定。", null]]]}, "A06-1": {"lines": [["", "洗完澡，房間安靜下來。", null], ["hero", "還沒追認，就是還沒定案啊。", null], ["", "你把明天要確認的事寫在便利貼上，貼在冰箱門。先睡吧。", null]], "resp": [[["", "有些聲音很小。但當人們開始傾聽彼此，一道微光，也能照亮未來。晚安。", null]]]}, "C01-1": {"lines": [["", "凌晨一點，手機亮了又亮。群組裡有人問：「協議都簽了，我們還能怎樣？」——這句話，今晚已經出現第三次了。", null], ["hero", "我回一下喔……還沒進行追認。", null], ["hero", "還沒追認，就是還沒定案嘛。會員的討論跟表決，才有意義。", null], ["", "另一則：「我還沒收到會員通知，我算會員嗎？」", null], ["hero", "有加入、有繳費就是會員啦。簡訊會趕在年底前給大家。", null], ["", "桌上的咖啡已經涼了。先把不知道的事，一條一條列出來。", null]], "resp": [[["", "清單寫好，心定了一點。不知道的，就誠實寫不知道。", null]], [["", "你把手機扣在桌上。休息，是為了明天判斷得更準。", null]]]}, "C02-1": {"lines": [["", "桌上是公告、章程節錄、授權文件包。", null], ["zhe", "事實、主張、待證，先分開啦。", null], ["hero", "有票號欸，這樣算不算違反無記名啊？", null], ["yun", "看能不能連回是誰投的。", "c02-1-03.mp3"], ["yun", "連不回去，就還是秘密投票；連得回去，才是問題。", "c02-1-04.mp3"], ["hero", "協議全文還沒看到的部分，就標待證，不猜啦。", null]], "resp": [[["", "文件變得可查、可核、可討論。把話說清楚，就是你們能做的事。", null]]]}, "C03-1": {"lines": [["zhe", "我昨晚又弄到三點啦。", null], ["zhe", "我最怕的不是累，是整理錯一份，大家就不信了。", null], ["zhe", "而且有人問我，參加會不會被報復、影響考績。我不知道怎麼回欸。", null], ["hero", "先陪他把資訊看清楚啦，投票是無記名的。", null], ["hero", "怕，是正常的嘛。我們讓人自己決定，不要推。", null]], "resp": [[["hero", "今晚換我接手，你先去睡啦。", null], ["zhe", "好，那我真的去睡了喔。", null]], [["zhe", "好，寫上牆，大家照著走啦。", null], ["", "流程寫好，每個人都知道下一步。", null]]]}, "C03-2": {"lines": [["yun", "今天又有同事來問，語氣很衝。", "c03-2-00.mp3"], ["yun", "我先聽完，他最後說，其實他只是怕被丟下。", "c03-2-01.mp3"], ["yun", "他還問，解任這種話可以講嗎？會不會太超過？", "c03-2-02.mp3"], ["yun", "我跟他說，理監事解任本來就是會員大會可以討論的事，不是禁忌。", "c03-2-03.mp3"], ["yun", "程序照章程走就好。", "c03-2-04.mp3"]], "resp": [[["hero", "先聽完，再回應。貼在牆上吧。", null], ["", "小芸把這句話寫上白板。工作室的空氣，柔軟了一點。", null]], [["yun", "把人推開很容易，拉回來很難。", "c03-2-r1-0.mp3"]]]}, "C04-1": {"lines": [["", "白板上畫著一排排小人。", null], ["zhe", "來，我們用圖的啦。假設會員一萬一千一百五十人。", null], ["zhe", "成會要超過一半，就是五千五百七十六喔。", null], ["hero", "親自到場的，加上有效委託的，一起算啦。", null], ["hero", "四千一百八十三加一千三百九十三，剛好五千五百七十六——成會。", null], ["yun", "中途離席的人，離開之後就不算有效出席了。", "c04-1-05.mp3"], ["yun", "所以委託書要填對、受託人要真的到場，很重要。", "c04-1-06.mp3"], ["yun", "都簽了，瑕疵到底在哪？", "c04-1-07.mp3"], ["zhe", "各方說法不一樣啦。學者潘世偉指簽約前沒讓會員複決，推翻與否法律上沒定論；邱羽凡指保密沒有正當性。", null], ["zhe", "邱羽凡指，保密沒有正當性，會員應該知情嘛。", null], ["hero", "會長表示大會前會公開協議，也承認程序有瑕疵。勞方主張這是一般性協議，未經會員投票、未公開全文。", null], ["hero", "工會法第二十六條也說，重大事項應由會員或代表大會議決喔。", null], ["hero", "所以，還沒追認，就還沒定案啦。", null], ["", "數字不再是考題。是大家能不能把會開成、把話說清楚的事。", null]], "resp": [[["", "你接下最吃重的一塊，也把休息先排好。撐得久，才走得遠。", null]], [["", "零碎但重要的事一件件接好。團隊因此順暢。", null]], [["", "你把狀態說清楚，夥伴點頭。休息不等於退出。", null]]]}, "C05-1": {"lines": [["", "資訊頁只放有來源的內容。", null], ["hero", "意向調查跟正式決議的差別，要寫得很白話啦。", null], ["hero", "先問意向，不等於已經表決喔。", null], ["", "議程還沒正式公告的部分，標上「以正式通知為準」，不自己編。", null], ["zhe", "這樣寫，大家看得懂嗎？", null], ["hero", "看得懂，才是重點啦。", null]], "resp": [[["", "每一句話都有來源，每一個未知都標明未知。這是你們的標準。", null]]]}, "C06-1": {"lines": [["", "文件歸檔，訊息慢慢安靜。窗外有蟲鳴，遠遠的車聲。", null], ["hero", "還沒追認，就是還沒定案啊。", null], ["", "先睡吧。明天，繼續把話說清楚。", null]], "resp": [[["", "有些聲音很小。但當人們開始傾聽彼此，一道微光，也能照亮未來。晚安。", null]]]}};
-	const AMBIENT_VO = {"an": [["先弄清楚再決定，我比較安心啦。", null], ["湯很好喝欸，你也多喝一碗啦。", null]], "hao": [["委託書我填好了，折在口袋裡啦。", null], ["公式怎麼算，應該公開講清楚啦。", null]], "zhou": [["專案節點還是要顧，辛苦大家了。", null], ["有問題，循正式管道反映喔。", null]], "zhe": [["來源有標好，我才敢放上去啦。", null], ["我先去睡一下，換你接手喔。", null]], "yun": [["先聽完，再回應。", "amb-yun-0.mp3"], ["解任可以討論啊，不是禁忌。", "amb-yun-1.mp3"]], "wu": [["天氣變了，記得加件外套喔。", null], ["慢慢走，安全第一啦。", null]], "mei": [["先吃飽，腦袋才轉得動。", "amb-mei-0.mp3"], ["今天的湯不錯，多喝一碗。", "amb-mei-1.mp3"]], "lin": [["有繳費就是會員，我放心多了啦。", null], ["學長，午餐一起吃嗎？", null]]};
+	const SCRIPT = {"A01-1": {"lines": [["", "「嗶——嗶——」手機螢幕亮著，群組炸了。有人問：「那天我值班，到底能不能委託啊？」另一個人回：「協議都簽了，還能怎樣？」", null], ["hero", "唔……先起床啦。咖啡還沒喝，腦袋根本還沒開機。", "a01-1-01.mp3"]], "resp": [[["hero", "水滾了。好，今天慢慢來，一件一件弄清楚就好。", "a01-1-r0-0.mp3"]], [["hero", "再五分鐘……好啦好啦，起來了。", "a01-1-r1-0.mp3"]]]}, "A01-2": {"lines": [["", "鑰匙、識別證、手機。手機又震了一下。", null], ["", "同事傳來：「我有填關係企業工會的申請、也繳錢了，可是成立證書還沒下來……這樣我算那邊的會員嗎？」", null], ["hero", "我回他一下喔……申請繳費都做了，超過 8,000 人加入，證書卡在主管機關，不是你的問題啦。", "a01-2-02.mp3"], ["hero", "簡訊會趕在年底前給大家，別自己嚇自己啦。", "a01-2-03.mp3"]], "resp": [[["", "巷口早餐店已經排隊了。大家都在趕時間，也都在想同一件事。", null]]]}, "A02-1": {"lines": [["", "「嗶。」打卡成功。", null], ["lin", "學長，我每月都有扣會費欸，可是沒收到通知……", "a02-1-01.mp3"], ["lin", "這樣我算會員嗎？那天……能去嗎？", "a02-1-02.mp3"], ["hero", "有加入、有繳費，就是會員啦，放心。", "a02-1-03.mp3"], ["hero", "通知簡訊會趕在年底前寄給大家，你先不用擔心這個。", "a02-1-04.mp3"], ["lin", "喔——那就好，嚇我一跳。", "a02-1-05.mp3"]], "resp": [[["zhou", "早啊，今天節點要顧一下喔。", "a02-1-r0-0.mp3"], ["hero", "好，我先確認一下順序。", "a02-1-r0-1.mp3"]], [["", "你拍拍小林的肩。身分先確認好，後面才談得下去。", null]]]}, "A02-2": {"lines": [["", "螢幕上待辦排了一排。", null], ["cm", "獎金到底怎麼算的，應該公開講清楚吧……", "a02-2-01.mp3"], ["hero", "嗯……怎麼算，我也不知道欸。", "a02-2-02.mp3"], ["hero", "但「講清楚」這件事，本身就是大家在爭的嘛。先做事，午餐再聊啦。", "a02-2-03.mp3"]], "resp": [[["", "清單一格一格打勾。肚子開始叫了——午餐時間到。", null]], [["lin", "原來是這樣喔，謝謝學長！", "a02-2-r1-0.mp3"], ["hero", "吃飯再聊啦，我請你喝湯。", "a02-2-r1-1.mp3"]]]}, "A03-1": {"lines": [["an", "欸，我問你喔……", "a03-1-00.mp3"], ["an", "如果我去開會，會不會被知道啊？考績會不會被影響？", "a03-1-01.mp3"], ["an", "我不是不想管啦，我是怕被貼標籤。", "a03-1-02.mp3"], ["an", "又怕自己什麼都沒弄清楚，就被推著走。", "a03-1-03.mp3"], ["hero", "投票是無記名的啦，票不會連回是誰投的。", "a03-1-04.mp3"], ["hero", "去不去、怎麼去，我們先把資訊看清楚嘛。", "a03-1-05.mp3"], ["hero", "你再自己決定，好不好？", "a03-1-06.mp3"]], "resp": [[["an", "這樣我比較安心。謝謝你沒有催我啦。", "a03-1-r0-0.mp3"]], [["", "小安低下頭扒飯，沒再說話。催人表態，常常只是把人推遠。", null]], [["", "她說了好多。被好好聽完，本身就是一種支持。湯還是熱的。", null]]]}, "A03-2": {"lines": [["hao", "我那天夜班啦，去了也來不及。", "a03-2-00.mp3"], ["hao", "委託到底可不可以？委託給誰？寫錯會不會不算啊？", "a03-2-01.mp3"], ["hero", "來，我們實際填一次，你就懂了啦。", "a03-2-02.mp3"], ["hero", "委託書要寫清楚喔：委託人、受託人、會議名稱跟日期。", "a03-2-03.mp3"], ["hero", "簽名蓋章，交給你信任、確定會到場的會員就好。", "a03-2-04.mp3"], ["hero", "委託出席，有算進成會人數喔。", "a03-2-05.mp3"], ["hero", "所以要委託給信得過的人，事前先講好你的意思啦。", "a03-2-06.mp3"], ["hao", "那協議都簽了，還能怎樣？", "a03-2-07.mp3"], ["hero", "還沒進行追認喔。", "a03-2-08.mp3"], ["hero", "還沒追認，就是還沒定案嘛。會員的討論跟表決，才有意義啊。", "a03-2-09.mp3"]], "resp": [[["hao", "原來沒那麼難。謝啦，這碗麵我請。", "a03-2-r0-0.mp3"]], [["hao", "你剛不是說還沒追認嗎？", "a03-2-r1-0.mp3"], ["hero", "對對，還沒追認，就還沒定案啦。", "a03-2-r1-1.mp3"]], [["hao", "也對啦。吃完，你再陪我填一次喔。", "a03-2-r2-0.mp3"]]]}, "A04-1": {"lines": [["", "手機震個不停。群組裡兩種說法吵成一團。", null], ["an", "那之前填的意向調查，算投票嗎？", "a04-1-01.mp3"], ["hero", "那個是先問大家意向啦，不等於正式決議。", "a04-1-02.mp3"], ["hero", "正式的要開會、成會、照門檻表決，才算數喔。", "a04-1-03.mp3"], ["", "想深入看，手機裡的勞權手冊跟事件庫都在，不用現在背起來。", null]], "resp": [[["an", "有來源的我才敢看。", "a04-1-r0-0.mp3"], ["", "查證，比轉傳重要。", null]]]}, "A05-1": {"lines": [["cf", "秘密投票，真的不會被知道投給誰嗎？", "a05-1-00.mp3"], ["hero", "無記名，就是票跟人連不起來啦。", "a05-1-02.mp3"], ["hero", "有票號，不代表能查到你。關鍵是能不能連回身分嘛。", "a05-1-03.mp3"], ["cm", "那代表選出來，到底能幹嘛？", "a05-1-04.mp3"], ["hero", "代表是會員選出來、在代表大會替大家表決的人喔。代表過半站在哪邊，會影響協議追認過不過。", "a05-1-05.mp3"], ["hero", "所以代表選舉，不是投心安的啦。", "a05-1-06.mp3"], ["cf", "那會員大會呢？只有否決協議嗎？", "a05-1-07.mp3"], ["cf", "解任這種話，可以講嗎？", "a05-1-08.mp3"], ["hero", "會員大會是會員自己直接表決啦，可以討論公開協議、拒絕追認、理監事解任、改選、重啟協商。", "a05-1-09.mp3"], ["hero", "依章程跟議程走就好。解任不是禁忌啦。", "a05-1-10.mp3"], ["cm", "那到底代表大會說了算，還是會員大會說了算？", "a05-1-11.mp3"], ["hero", "這正是要依章程跟工會法核對的爭點，我不能替你宣布答案啦。重點是兩邊都要參與，不要等定案了才問嘛。", "a05-1-12.mp3"], ["", "成會要多少人？親自到場的，加上有效委託的，要超過全體會員的一半。", null]], "resp": [[["", "先看人、看政見，再決定。投票那天，心裡才有底。", null]], [["", "原來大家問的都差不多。疑問講出來，答案慢慢拼齊。", null]], [["", "觀望不等於不在乎。把自己顧好，明天再想也來得及。", null]], [["", "事情一件一件來。工作收尾，心也比較定。", null]]]}, "A06-1": {"lines": [["", "洗完澡，房間安靜下來。", null], ["hero", "還沒追認，就是還沒定案啊。", "a06-1-01.mp3"], ["", "你把明天要確認的事寫在便利貼上，貼在冰箱門。先睡吧。", null]], "resp": [[["", "有些聲音很小。但當人們開始傾聽彼此，一道微光，也能照亮未來。晚安。", null]]]}, "C01-1": {"lines": [["", "凌晨一點，手機亮了又亮。群組裡有人問：「協議都簽了，我們還能怎樣？」——這句話，今晚已經出現第三次了。", null], ["hero", "我回一下喔……還沒進行追認。", "c01-1-01.mp3"], ["hero", "還沒追認，就是還沒定案嘛。會員的討論跟表決，才有意義。", "c01-1-02.mp3"], ["", "另一則：「我還沒收到會員通知，我算會員嗎？」", null], ["hero", "有加入、有繳費就是會員啦。簡訊會趕在年底前給大家。", "c01-1-04.mp3"], ["", "桌上的咖啡已經涼了。先把不知道的事，一條一條列出來。", null]], "resp": [[["", "清單寫好，心定了一點。不知道的，就誠實寫不知道。", null]], [["", "你把手機扣在桌上。休息，是為了明天判斷得更準。", null]]]}, "C02-1": {"lines": [["", "桌上是公告、章程節錄、授權文件包。", null], ["zhe", "事實、主張、待證，先分開啦。", "c02-1-01.mp3"], ["hero", "有票號欸，這樣算不算違反無記名啊？", "c02-1-02.mp3"], ["yun", "看能不能連回是誰投的。", "c02-1-03.mp3"], ["yun", "連不回去，就還是秘密投票；連得回去，才是問題。", "c02-1-04.mp3"], ["hero", "協議全文還沒看到的部分，就標待證，不猜啦。", "c02-1-05.mp3"]], "resp": [[["", "文件變得可查、可核、可討論。把話說清楚，就是你們能做的事。", null]]]}, "C03-1": {"lines": [["zhe", "我昨晚又弄到三點啦。", "c03-1-00.mp3"], ["zhe", "我最怕的不是累，是整理錯一份，大家就不信了。", "c03-1-01.mp3"], ["zhe", "而且有人問我，參加會不會被報復、影響考績。我不知道怎麼回欸。", "c03-1-02.mp3"], ["hero", "先陪他把資訊看清楚啦，投票是無記名的。", "c03-1-03.mp3"], ["hero", "怕，是正常的嘛。我們讓人自己決定，不要推。", "c03-1-04.mp3"]], "resp": [[["hero", "今晚換我接手，你先去睡啦。", "c03-1-r0-0.mp3"], ["zhe", "好，那我真的去睡了喔。", "c03-1-r0-1.mp3"]], [["zhe", "好，寫上牆，大家照著走啦。", "c03-1-r1-0.mp3"], ["", "流程寫好，每個人都知道下一步。", null]]]}, "C03-2": {"lines": [["yun", "今天又有同事來問，語氣很衝。", "c03-2-00.mp3"], ["yun", "我先聽完，他最後說，其實他只是怕被丟下。", "c03-2-01.mp3"], ["yun", "他還問，解任這種話可以講嗎？會不會太超過？", "c03-2-02.mp3"], ["yun", "我跟他說，理監事解任本來就是會員大會可以討論的事，不是禁忌。", "c03-2-03.mp3"], ["yun", "程序照章程走就好。", "c03-2-04.mp3"]], "resp": [[["hero", "先聽完，再回應。貼在牆上吧。", "c03-2-r0-0.mp3"], ["", "小芸把這句話寫上白板。工作室的空氣，柔軟了一點。", null]], [["yun", "把人推開很容易，拉回來很難。", "c03-2-r1-0.mp3"]]]}, "C04-1": {"lines": [["", "白板上畫著一排排小人。", null], ["zhe", "來，我們用圖的啦。假設會員一萬一千一百五十人。", "c04-1-01.mp3"], ["zhe", "成會要超過一半，就是五千五百七十六喔。", "c04-1-02.mp3"], ["hero", "親自到場的，加上有效委託的，一起算啦。", null], ["hero", "四千一百八十三加一千三百九十三，剛好五千五百七十六——成會。", null], ["yun", "中途離席的人，離開之後就不算有效出席了。", "c04-1-05.mp3"], ["yun", "所以委託書要填對、受託人要真的到場，很重要。", "c04-1-06.mp3"], ["yun", "都簽了，瑕疵到底在哪？", "c04-1-07.mp3"], ["zhe", "各方說法不一樣啦。學者潘世偉指簽約前沒讓會員複決，推翻與否法律上沒定論；邱羽凡指保密沒有正當性。", null], ["zhe", "邱羽凡指，保密沒有正當性，會員應該知情嘛。", null], ["hero", "會長表示大會前會公開協議，也承認程序有瑕疵。勞方主張這是一般性協議，未經會員投票、未公開全文。", null], ["hero", "工會法第二十六條也說，重大事項應由會員或代表大會議決喔。", null], ["hero", "所以，還沒追認，就還沒定案啦。", null], ["", "數字不再是考題。是大家能不能把會開成、把話說清楚的事。", null]], "resp": [[["", "你接下最吃重的一塊，也把休息先排好。撐得久，才走得遠。", null]], [["", "零碎但重要的事一件件接好。團隊因此順暢。", null]], [["", "你把狀態說清楚，夥伴點頭。休息不等於退出。", null]]]}, "C05-1": {"lines": [["", "資訊頁只放有來源的內容。", null], ["hero", "意向調查跟正式決議的差別，要寫得很白話啦。", null], ["hero", "先問意向，不等於已經表決喔。", null], ["", "議程還沒正式公告的部分，標上「以正式通知為準」，不自己編。", null], ["zhe", "這樣寫，大家看得懂嗎？", null], ["hero", "看得懂，才是重點啦。", null]], "resp": [[["", "每一句話都有來源，每一個未知都標明未知。這是你們的標準。", null]]]}, "C06-1": {"lines": [["", "文件歸檔，訊息慢慢安靜。窗外有蟲鳴，遠遠的車聲。", null], ["hero", "還沒追認，就是還沒定案啊。", null], ["", "先睡吧。明天，繼續把話說清楚。", null]], "resp": [[["", "有些聲音很小。但當人們開始傾聽彼此，一道微光，也能照亮未來。晚安。", null]]]}};
+	const AMBIENT_VO = {"an": [["先弄清楚再決定，我比較安心啦。", null], ["湯很好喝欸，你也多喝一碗啦。", null]], "hao": [["委託書我填好了，折在口袋裡啦。", null], ["公式怎麼算，應該公開講清楚啦。", null]], "zhou": [["專案節點還是要顧，辛苦大家了。", null], ["有問題，循正式管道反映喔。", null]], "zhe": [["來源有標好，我才敢放上去啦。", null], ["我先去睡一下，換你接手喔。", null]], "yun": [["先聽完，再回應。", "amb-yun-0.mp3"], ["解任可以討論啊，不是禁忌。", "amb-yun-1.mp3"]], "wu": [["天氣變了，記得加件外套喔。", null], ["慢慢走，安全第一啦。", null]], "mei": [["先吃飽，腦袋才轉得動。", "amb-mei-0.mp3"], ["今天的湯不錯，多喝一碗。", "amb-mei-1.mp3"]], "lin": [["有繳費就是會員，我放心多了啦。", "amb-lin-0.mp3"], ["學長，午餐一起吃嗎？", null]]};
 	// Prologue -> Chapter 2 dialogue: subtitle-first, planned voice paths in
 	// the 4th slot. Real figures carry their source in-line; the 10/22
 	// numbers are presented as the company's claim with its caveats, never
@@ -7770,12 +7770,12 @@ ${tile(state.energy, "精力")}
 	Object.assign(SCRIPT, {
 		"B01-1": { lines: [
 			["", "【回憶・2023】景氣谷底，裁員的消息一波一波。主管說：共體時艱。大家把話吞回去，忍了。", null, "assets/voice/story-b01-memory2023.mp3"],
-			["hao", "那年我夜班下班還去支援產線欸，回家倒頭就睡。", "story-b01-hao.mp3", window.__WG_ASSET_062],
+			["hao", "那年我夜班下班還去支援產線欸，回家倒頭就睡。", "story-b01-hao.mp3", window.__WG_ASSET_074],
 			["", "【回憶・2024】樽節、拚產出。便當變小了，笑話變多了——笑著笑著，也就撐過去了。", null, "assets/voice/story-b01-memory2024.mp3"],
-			["an", "我記得那年大家還開玩笑，說我們是靠珍奶續命的。", "story-b01-an.mp3", window.__WG_ASSET_063],
+			["an", "我記得那年大家還開玩笑，說我們是靠珍奶續命的。", "story-b01-an.mp3", window.__WG_ASSET_075],
 			["", "【2025 年 9 月】四大訴求說明會擠滿人，台中會員從一千多暴增上萬（依公開報導）。100 萬感謝金公布，大家討論：一次性，還是分潤制度？", null, "assets/voice/story-b01-sept.mp3"],
 			["", "【回憶・2025】拚出 HBM 成績的那天，產線歡呼。然後一句話下來：未達標。", null, "assets/voice/story-b01-memory2025.mp3"],
-			["hero", "……我們忍的，到底換來什麼啊？", "story-b01-hero.mp3", window.__WG_ASSET_064],
+			["hero", "……我們忍的，到底換來什麼啊？", "story-b01-hero.mp3", window.__WG_ASSET_076],
 			["", "餐廳的燈很亮，湯還是熱的。這個問題，先放在心裡——它會一路跟著你到 1/10。", null, "assets/voice/story-b01-end.mp3"]
 		], resp: [
 			[["", "你把班表和截圖存進相簿。忍過的，不該被當成沒發生。", null, "assets/voice/story-b01-r0.mp3"]],
@@ -7783,22 +7783,22 @@ ${tile(state.energy, "精力")}
 		] },
 		"B02-1": { lines: [
 			["", "【10/21 中午・員工餐廳】手機一起震。新聞說：勞資達成協議。餐廳裡，沒有人歡呼。", null, "assets/voice/story-b02-1021.mp3"],
-			["an", "蛤？不是說 10/22 才要跟資方談判嗎？怎麼今天就簽了？", "story-b02-an.mp3", window.__WG_ASSET_065],
-			["hao", "9 個理監事私下跟公司、政府簽好，我們台中上萬人、桃園廠，全部不知道欸。", "story-b02-hao.mp3", window.__WG_ASSET_066],
-			["hero", "到底簽了什麼？條文呢？我找一下……公告沒有，群組沒有，新聞稿也沒寫。", "story-b02-hero.mp3", window.__WG_ASSET_067],
+			["an", "蛤？不是說 10/22 才要跟資方談判嗎？怎麼今天就簽了？", "story-b02-an.mp3", window.__WG_ASSET_077],
+			["hao", "9 個理監事私下跟公司、政府簽好，我們台中上萬人、桃園廠，全部不知道欸。", "story-b02-hao.mp3", window.__WG_ASSET_078],
+			["hero", "到底簽了什麼？條文呢？我找一下……公告沒有，群組沒有，新聞稿也沒寫。", "story-b02-hero.mp3", window.__WG_ASSET_079],
 			["", "【10/22・全體員工說明會】董事長信誓旦旦，投影片亮出數字：初階工程師 392 萬、中高階 596 萬（公司說法）。", null, "assets/voice/story-b02-slides.mp3"],
 			["", "但書寫在小字裡：那是 2027 會計年度總薪酬試算，含薪資、分潤、績效、股權、退休提撥與津貼，非全數現金、非保證給付（依新聞查證）。", null, "assets/voice/story-b02-caveat.mp3"],
-			["an", "大家期望的不是這個欸。至少……罷工權呢？", "story-b02-an2.mp3", window.__WG_ASSET_068],
-			["hao", "罷工權沒了，條文看不到。桃園那邊取得罷工權，罷工投票 99.1% 同意、全體會員 88.3%（依公開報導）。", "story-b02-hao2.mp3", window.__WG_ASSET_069],
-			["an", "同一個集團，兩種命運。我們連條文都看不到。", "story-b02-an3.mp3", window.__WG_ASSET_070],
+			["an", "大家期望的不是這個欸。至少……罷工權呢？", "story-b02-an2.mp3", window.__WG_ASSET_080],
+			["hao", "罷工權沒了，條文看不到。桃園那邊取得罷工權，罷工投票 99.1% 同意、全體會員 88.3%（依公開報導）。", "story-b02-hao2.mp3", window.__WG_ASSET_081],
+			["an", "同一個集團，兩種命運。我們連條文都看不到。", "story-b02-an3.mp3", window.__WG_ASSET_082],
 			["", "⬛ 黑箱協議鐘，從 10/21 中午開始跳。協議簽了，完整條文呢？", null, "assets/voice/story-b02-clock.mp3"]
 		], resp: [[[ "", "你把公告欄看了三遍。沒有，就是沒有。憤怒之後，是更長的等待。", null, "assets/voice/story-b02-r0.mp3"]]] },
 		"B02-2": { lines: [
 			["", "台中理事長（虛構）只在 10/22 出場，說法與新聞一致，沒有驚喜。之後，他神隱了。", null, "assets/voice/story-b02b-intro.mp3"],
-			["hero", "我在群組 tag 他：理事長，10/21 協議的完整條文，什麼時候能給會員看啊？", "story-b02b-hero.mp3", window.__WG_ASSET_071],
-			["chair", "（隔了很久）保密條款，無法公開。我很努力了，真的談得很大包。大家先不要急。", "story-b02b-chair.mp3", window.__WG_ASSET_072],
-			["hero", "那……還沒公開之前，我們要怎麼判斷要不要追認啊？", "story-b02b-hero2.mp3", window.__WG_ASSET_073],
-			["chair", "程序的部分我們會面對。先看內容，再來討論，好不好？", "story-b02b-chair2.mp3", window.__WG_ASSET_074],
+			["hero", "我在群組 tag 他：理事長，10/21 協議的完整條文，什麼時候能給會員看啊？", "story-b02b-hero.mp3", window.__WG_ASSET_083],
+			["chair", "（隔了很久）保密條款，無法公開。我很努力了，真的談得很大包。大家先不要急。", "story-b02b-chair.mp3", window.__WG_ASSET_084],
+			["hero", "那……還沒公開之前，我們要怎麼判斷要不要追認啊？", "story-b02b-hero2.mp3", window.__WG_ASSET_085],
+			["chair", "程序的部分我們會面對。先看內容，再來討論，好不好？", "story-b02b-chair2.mp3", window.__WG_ASSET_086],
 			["", "再 tag 他，不回。偶爾回的，是無關緊要的。你站在原地，手機裡還是只有那則新聞。", null, "assets/voice/story-b02b-end.mp3"]
 		], resp: [
 			[["", "「近日是哪一日？」對方笑著點頭，腳步沒有停。日期，還是沒有。", null, "assets/voice/story-b02b-r0.mp3"]],
@@ -7806,31 +7806,31 @@ ${tile(state.energy, "精力")}
 		] },
 		"B02-3": { lines: [
 			["", "又是午餐，又是同一張桌子。志豪把手機轉過來給你看。", null, "assets/voice/story-b02c-intro.mp3"],
-			["hao", "你看，群組又有人問了。回的還是那句：近日說明。保密。", "story-b02c-hao.mp3", window.__WG_ASSET_075],
-			["an", "我昨天夢到條文公開欸，醒來還想說終於。結果是夢。", "story-b02c-an.mp3", window.__WG_ASSET_076],
-			["hero", "新聞稿有、口頭說明有，就是完整條文沒有。我們到底要等到什麼時候啊？", "story-b02c-hero.mp3", window.__WG_ASSET_077],
-			["hao", "我只是想看一眼我們簽了什麼，這要求很過分嗎？", "story-b02c-hao2.mp3", window.__WG_ASSET_078]
+			["hao", "你看，群組又有人問了。回的還是那句：近日說明。保密。", "story-b02c-hao.mp3", window.__WG_ASSET_087],
+			["an", "我昨天夢到條文公開欸，醒來還想說終於。結果是夢。", "story-b02c-an.mp3", window.__WG_ASSET_088],
+			["hero", "新聞稿有、口頭說明有，就是完整條文沒有。我們到底要等到什麼時候啊？", "story-b02c-hero.mp3", window.__WG_ASSET_089],
+			["hao", "我只是想看一眼我們簽了什麼，這要求很過分嗎？", "story-b02c-hao2.mp3", window.__WG_ASSET_090]
 		], resp: [[["", "你把群組滑回 10/21 中午。問題還停在同一句：到底簽了什麼？", null, "assets/voice/story-b02c-r0.mp3"]]] },
 		"B03-1": { lines: [
 			["", "【第二章・集結】8,817 人跨廠連署籌組關係企業工會，10/27 成立大會（依公開報導）。", null, "assets/voice/story-b03-union.mp3"],
-			["an", "送件之後，主管機關已讀不回，破千小時了欸。已讀不回計時器還在跑。", "story-b03-an.mp3", window.__WG_ASSET_079],
-			["hero", "人站出來了，門卻沒開。那我把問題問出口，總可以吧？「請問 10/21 協議的完整條文在哪裡？」送出。", "story-b03-hero.mp3", window.__WG_ASSET_080],
+			["an", "送件之後，主管機關已讀不回，破千小時了欸。已讀不回計時器還在跑。", "story-b03-an.mp3", window.__WG_ASSET_091],
+			["hero", "人站出來了，門卻沒開。那我把問題問出口，總可以吧？「請問 10/21 協議的完整條文在哪裡？」送出。", "story-b03-hero.mp3", window.__WG_ASSET_092],
 			["", "畫面閃了一下：「請問 10/21 ████ 的完整 ████ 在哪裡？」下一秒：此內容已移除。", null, "assets/voice/story-b03-censor.mp3"],
 			["", "私訊進來——同事：「你先刪掉啦，剛剛有人截圖了。」", null, "assets/voice/story-b03-dm.mp3"],
-			["hero", "……我只是問條文在哪欸。這樣也不行喔？", "story-b03-hero2.mp3", window.__WG_ASSET_081]
+			["hero", "……我只是問條文在哪欸。這樣也不行喔？", "story-b03-hero2.mp3", window.__WG_ASSET_093]
 		], resp: [
 			[["", "你刪了。手指停在螢幕上很久。原來不用誰下令，人會自己先安靜下來。", null, "assets/voice/story-b03-r0.mp3"]],
-			[["hero", "「請問那個協ㄧ的條ㄨㄣ在哪？」……連問問題都要先想好怎麼躲，這是什麼日子啊。", "story-b03-r1.mp3", window.__WG_ASSET_082]],
+			[["hero", "「請問那個協ㄧ的條ㄨㄣ在哪？」……連問問題都要先想好怎麼躲，這是什麼日子啊。", "story-b03-r1.mp3", window.__WG_ASSET_094]],
 			[["", "私訊一個一個問。大家都說不知道，也都說：不要用本名問啦，會被記住。", null, "assets/voice/story-b03-r2.mp3"]]
 		] },
 		"B04-1": { lines: [
 			["", "【11/6】洩密報警、幹部約談、秘書長 10 萬交保（依公開報導）。消息傳開，發聲的人開始害怕。", null, "assets/voice/story-b04-news.mp3"],
 			["", "也有台中員工因肉搜恐嚇幹部被偵辦、11 人交保（依公開報導）。憤怒失控的代價很真實——肉搜恐嚇，不值得，也不該被美化。", null, "assets/voice/story-b04-case.mp3"],
 			["", "回家。機車停好，鑰匙轉開門——門口放著一個厚厚的信封。", null, "assets/voice/story-b04-door.mp3"],
-			["hero", "這什麼……這麼厚。", "story-b04-hero.mp3", window.__WG_ASSET_083],
+			["hero", "這什麼……這麼厚。", "story-b04-hero.mp3", window.__WG_ASSET_095],
 			["", "裡面是法律文件，一頁一頁，字很小。行事曆多了「請假去說明」，搜尋紀錄多了律師費用。", null, "assets/voice/story-b04-docs.mp3"],
 			["", "家人傳訊：「最近還好嗎？有消息要跟家裡說喔。」你回了一個貼圖，什麼都沒說。", null, "assets/voice/story-b04-family.mp3"],
-			["hero", "我只是問了一句話而已欸……代價是時間、是錢、是睡不著的晚上。", "story-b04-hero2.mp3", window.__WG_ASSET_084],
+			["hero", "我只是問了一句話而已欸……代價是時間、是錢、是睡不著的晚上。", "story-b04-hero2.mp3", window.__WG_ASSET_096],
 			["", "你可以沉默，也可以留下來。沒有失敗結局——先想清楚，明天再決定。", null, "assets/voice/story-b04-choice.mp3"]
 		], resp: [
 			[["", "你把信封收進抽屜，傳訊給最信任的同事：「明天午餐，我有事想跟你說。」", null, "assets/voice/story-b04-r0.mp3"]],
@@ -7840,10 +7840,10 @@ ${tile(state.energy, "精力")}
 			["", "隔天午餐前，手機先震了。一則、兩則、三則。", null, "assets/voice/story-b04b-intro.mp3"],
 			["", "「我也收到一樣的信。」", null, "assets/voice/story-b04b-msg1.mp3"],
 			["", "「你不是一個人。明天餐廳見。」", null, "assets/voice/story-b04b-msg2.mp3"],
-			["an", "欸，你看這個——你被刪掉的那句話，有人截圖存下來了欸。", "story-b04b-an.mp3", window.__WG_ASSET_085],
-			["hao", "不只她那邊，我這邊也有。刪得掉一則，刪不掉大家的手機啦。", "story-b04b-hao.mp3", window.__WG_ASSET_086],
-			["hero", "你們……都還在喔。", "story-b04b-hero.mp3", window.__WG_ASSET_087],
-			["an", "在啊。委託書我填好了，你的呢？能出席就出席，不能出席就書面委託，先講好。", "story-b04b-an2.mp3", window.__WG_ASSET_088],
+			["an", "欸，你看這個——你被刪掉的那句話，有人截圖存下來了欸。", "story-b04b-an.mp3", window.__WG_ASSET_097],
+			["hao", "不只她那邊，我這邊也有。刪得掉一則，刪不掉大家的手機啦。", "story-b04b-hao.mp3", window.__WG_ASSET_098],
+			["hero", "你們……都還在喔。", "story-b04b-hero.mp3", window.__WG_ASSET_099],
+			["an", "在啊。委託書我填好了，你的呢？能出席就出席，不能出席就書面委託，先講好。", "story-b04b-an2.mp3", window.__WG_ASSET_100],
 			["", "一張一張委託書放到桌上。餐廳的燈一盞一盞亮著，湯還是熱的。接下來，是風向和動員。", null, "assets/voice/story-b04b-end.mp3"]
 		], resp: [[["", "你把自己的委託書放上桌。黑箱協議鐘還在跳——但這一次，桌上多了很多張紙，和很多雙手。", null, "assets/voice/story-b04b-r0.mp3"]]] }
 	});
@@ -11870,7 +11870,7 @@ ${L.saved ? `<button data-app="action">✅ 回任務清單看下一步</button><
 	// played synchronously inside the tap so iOS allows it.
 	const chatVoiceAudio = new Audio();
 	chatVoiceAudio.preload = "auto";
-	chatVoiceAudio.src = window.__WG_ASSET_089;
+	chatVoiceAudio.src = window.__WG_ASSET_101;
 	try { chatVoiceAudio.playsInline = true; chatVoiceAudio.setAttribute("playsinline", ""); } catch {}
 	let chatVoiceTimer = 0;
 	let chatVoiceTapAt = 0;
@@ -11886,7 +11886,7 @@ ${L.saved ? `<button data-app="action">✅ 回任務清單看下一步</button><
 		if (chatVoiceAudio.ended || chatVoiceAudio.currentTime >= (chatVoiceAudio.duration || 2)) chatVoiceAudio.currentTime = 0;
 		voiceSpeakingId = "yun"; // ducks background music while it plays
 		const pr = chatVoiceAudio.play();
-		logAudio("chat-voice-play:data:application/octet-stream;base64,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UTHNHy9BI07iKutm33/VepIHc+cPo2cK8zuO+2/fu5qr0GjX1UcwFtUlgpuBHA0CIHCDIOj0fD7VjVEjGBjIjTDgTDjQMTc992Hu++4GEK5HrCCCkoZWyYUggDDC6MEw2kKG5vhByewliNuLaBdtl7MRAGAoCDLCc2IdWcUGUHTK8JHRLmJYjZlMwoRA//N0xOAe6eIsNMDMneBwSsZhyLXP8+GeZn8I49+JaTvng/O5HfuX/7869zjob+RlnC507mRLOkPRa2DCUecsglfgA15yGAcctht2SZkIrIgAUYYVCaQMb/ofkIeDWCvNIxhhwNGGJLGfDAoMikuK5nFbs5l3d/lzU1yggh0UIQKgAQLmNoVNHNdss3UVDcK0XFrJwsOyjo6q2i+OOEWatKjtUW2ZhlUh//N0xP8pA24kEtJGvdZJFFYuvQ5YLzu75G/v0im+W7nd93PQWf//rm3gNlImxtH9N85kVmM9DFq3CtBiSssd55XGwZ3aCSZMosWrsHddGZhAGfIYflOeizxd8IgLJT577G011jA7f/5yUhRIOhdSA7//koSXCDiSHJR2XYsf//nsjUvPEAUhtAsZrpYKlEjx///+BAIDJAhgmpNumsEjIyFzqPDnf//T//N0xPYkqdIoMVpAARExGSMn/9KQdZNZMJi7dJ//////+zL2IRSnd9lbB1qSKE14HcCNtSUwYP////////Y5v8LffnVV0c5yUTlPrmd6CV6KHrQQBf//////////h7/w/lWdh+GcMMYI09y37Vw2WDl/2ETEcE5jMplqUKb4OOCRrPeVnyAD////+f////////7jsQZw6jD0JaV4Kg4k5E3fn3bi/Jl///N0xP5I/DpyXZjAAO3Zp+hBEPhk5zGJRa4XpAlTWURhRQcZhiZ8TRTMTTaNbJlCgcohinRXt2Uj+qICrIllhxDElkaREy2tk614mnbo4temocHcRjhbgwN394e/ekTSsreryjyLAeRKVnrS24lYeXkBkix498bLmf55pY9GRsVigWl6PDTb31u/YGuG5zXgRFcrFIaCsjX0woZtyz8ab8uDGr1qV3l8//N0xHU+tDqu/8l4AP52G88mKR8Q538PEGkOCs2pK1RU5Ozq9XJxYv5FYxsEigUERgVisUqpUZ0qs60cSSAm2luWlwjG5DS3zo6A1N6RY6sJplwGK0nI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");
+		logAudio("chat-voice-play:"+window.__WG_ASSET_001);
 		if (pr && pr.catch) pr.catch((e) => { logAudio("chat-voice-blocked:" + (e && e.name || "err")); voiceSpeakingId = null; syncChatVoice(root); });
 		root.querySelector("#voice-unread")?.remove();
 		root.querySelector("#voice-transcript")?.classList.remove("hidden");
@@ -12892,6 +12892,9 @@ ${chapterSelectHtml()}
 		phoneText: () => $("#phone-content").textContent,
 		innerLog: () => innerLog.slice(),
 		innerBubbles: () => innerState.bubbles.map((b) => b.el.textContent),
+		markers: () => Object.fromEntries([...allFigures.values()].filter((f) => f.emoBubble).map((f) => [f.id, {
+			visible: f.emoBubble.visible, sx: +f.emoBubble.scale.x.toFixed(3), sy: +f.emoBubble.scale.y.toFixed(3),
+			y: +f.emoBubble.position.y.toFixed(2) }])),
 		colliders: () => colliders.length,
 		colliderList: () => colliders.map((c) => ({ ...c })),
 		figurePos: () => Object.fromEntries([...allFigures.values()].map((f) => [f.id, { x: f.group.position.x, y: f.group.position.y, z: f.group.position.z }])),
