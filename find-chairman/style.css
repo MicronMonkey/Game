@@ -1,4 +1,4 @@
-@font-face{font-family:ChairFont;src:url(fonts/chair.woff?v=5) format("woff");font-weight:900;font-display:swap}
+@font-face{font-family:ChairFont;src:url(fonts/chair.woff?v=6) format("woff");font-weight:900;font-display:swap}
 :root{--ink:#3b2a3a;--red:#ff5d4d;--pink:#d8326b;--cream:#fff4e0;--gold:#ffc93c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#8fd7e2;color:var(--ink);font:900 16px/1.45 ChairFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
@@ -115,7 +115,7 @@ body[data-st=title] #btn-snd,body[data-st=end] #btn-snd{z-index:9}
 /* 開場教學 */
 #tut{z-index:11;background:rgba(40,24,40,.95);display:flex;flex-direction:column;align-items:center;padding:calc(var(--t) + 22px) 16px calc(var(--b) + 22px);overflow:hidden}
 .tut-top{text-align:center;color:#fff}.tut-top i{font-style:normal;background:var(--pink);border-radius:10px;padding:2px 12px;font-size:15px}
-#tut h2{font-size:min(9vw,40px);line-height:1.2;margin-top:8px;color:var(--gold);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}#tut p{font-size:16px;margin-top:4px}
+#tut h2{white-space:nowrap;font-size:min(8vw,38px);line-height:1.2;margin-top:8px;color:var(--gold);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}#tut p{font-size:16px;margin-top:4px}
 #tut-mode{display:inline-block;margin-top:12px;font-size:18px;border-radius:12px;padding:4px 18px;background:#fff;color:var(--ink);border:3px solid var(--ink)}#tut-mode.you{background:#8fdc8a;font-size:23px;animation:beat .5s infinite alternate}
 #tut-face{width:104px;border-radius:50%;border:5px solid var(--ink);margin-top:14px;flex:none}#tut-face.ouch{animation:ouch .3s}@keyframes ouch{30%{transform:translateX(-14px) rotate(-16deg)}70%{transform:translateX(9px) rotate(10deg)}}
 #tut-wrap{position:relative;flex:1;width:100%;max-width:420px;min-height:0;max-height:330px;margin-top:10px}#tut-area{position:absolute;inset:0}
@@ -123,3 +123,6 @@ body[data-st=title] #btn-snd,body[data-st=end] #btn-snd{z-index:9}
 #tut .hand{position:absolute;width:66px;opacity:0;pointer-events:none;z-index:3}#tut .hand.on{opacity:1}#tut .hand svg{transform-origin:40% 10%;transition:transform .1s}#tut .hand.press svg{transform:scale(.78)}
 #tut-skip{width:auto;padding:0 26px;min-height:48px;font-size:17px;margin:auto 0 0;flex:none}
 @media (max-height:680px){#tut-face{width:76px}#tut .inv{height:200px}}
+
+.dg s.num{width:44px;height:38px;right:-18px;top:-20px;border-radius:14px;text-decoration:none;color:#fff;font-size:22px;line-height:32px;text-align:center}.dg s.num::before,.dg s.num::after{display:none}.dg.gold s.num{width:54px;height:46px;font-size:28px;line-height:40px;right:-14px;top:-24px}
+.dg s:not(.num){text-decoration:none}

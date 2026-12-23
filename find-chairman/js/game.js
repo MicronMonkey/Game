@@ -178,11 +178,13 @@
   function hitCombo() { const ok = stT - dg.last < GAP; if (dg.n && !ok) { dg.perfect = false; dg.n = 0; } dg.n++; dg.last = stT; maxCombo = Math.max(maxCombo, dg.n); combo(dg.n); Sound.combo(dg.n); boss.knock = Math.min(1.5, .5 + dg.n * .11); boss.kdir = rnd() < .5 ? -1 : 1; shake = .04 + dg.n * .012; const p = boss.g.position; burst(p.x, 1.4, p.z, 3 + dg.n, { v: 2.4, up: 3, g: 6, life: .6, s: .09, c: ['#ffc93c', '#ffffff', '#ff6f59'], flat: 1 }); }
   function combo(n) { const e = $('#combo'); if (n < 2) { e.className = ''; return; } e.innerHTML = `<b>${n}</b> 連擊！`; e.className = ''; void e.offsetWidth; e.className = 'go c' + Math.min(4, n >> 1); }
   function left() { const u = $('#dodge u'); if (u) u.textContent = dg.gold ? '大絕招！連點三下' : `還有 ${dg.left} 句`; }
+  function badge(x, n) { x.className = n > 1 || x.className ? 'num' : ''; x.textContent = x.className ? '×' + n : ''; } // 要點不只一下的，標出還剩幾下
+  function crack(b) { b.classList.remove('crack'); void b.offsetWidth; b.classList.add('crack'); b.style.setProperty('--r', rnd(-14, 14) + 'deg'); }
   function bubble(t, p, delay, hp) {
-    const b = document.createElement('button'), x = document.createElement('s'); const rr = rarity(t); b.className = 'dg' + (rr === 'l' ? ' gold' : rr === 'r' ? ' rare' : ''); b.textContent = t; b.appendChild(x); b.style.left = p[0] + '%'; b.style.top = `max(${p[1]}%, calc(var(--t) + 325px))`; b.style.animationDelay = delay + 's'; b.style.setProperty('--r', rnd(-6, 6) + 'deg');
+    const b = document.createElement('button'), x = document.createElement('s'); const rr = rarity(t); b.className = 'dg' + (rr === 'l' ? ' gold' : rr === 'r' ? ' rare' : ''); b.textContent = t; badge(x, hp); b.appendChild(x); b.style.left = p[0] + '%'; b.style.top = `max(${p[1]}%, calc(var(--t) + 325px))`; b.style.animationDelay = delay + 's'; b.style.setProperty('--r', rnd(-6, 6) + 'deg');
     b.addEventListener('pointerdown', e => {
       e.preventDefault(); if (hp <= 0 || !dg || dg.done) return; hp--; dg.wait = false; dg.idle = 0; $('#dodge .hand').classList.remove('on'); navigator.vibrate && navigator.vibrate(15); Sound.play('swat'); hitCombo();
-      if (hp > 0) { b.classList.remove('crack'); void b.offsetWidth; b.classList.add('crack'); b.style.setProperty('--r', rnd(-14, 14) + 'deg'); return; }
+      if (hp > 0) { badge(x, hp); crack(b); return; }
       b.classList.add('hit'); collect(t); if (dg.gold) return closeDodge(true); if (--dg.left <= 0) { dg.gold = 1; Sound.play('pop'); Sound.talk(150, 9); bubble(dg.gold0, [50, 58], .12, 3); } left();
     }); $('#dodge').appendChild(b);
   }
@@ -416,20 +418,23 @@
   let tutRun = 0;
   function tutorial(after) {
     const run = ++tutRun, area = $('#tut-area'), hand = $('#tut .hand'), alive = () => run === tutRun, wait = ms => new Promise((r, no) => setTimeout(() => alive() ? r() : no('stop'), ms));
-    const head = (n, a, b) => { $('#tut-n').textContent = n + '／2'; $('#tut-h').textContent = a; $('#tut-s').textContent = b; };
+    const head = (n, a, b) => { $('#tut-n').textContent = n + '／3'; $('#tut-h').textContent = a; $('#tut-s').textContent = b; };
     const mode = you => { const e = $('#tut-mode'); e.textContent = you ? '換你試試！' : '看示範'; e.classList.toggle('you', you); }, clear = () => { area.innerHTML = ''; hand.classList.remove('on', 'press'); };
     const at = (x, y, ms) => { hand.style.transition = `left ${ms}ms ease-in-out,top ${ms}ms ease-in-out,opacity .2s`; hand.style.left = x + 'px'; hand.style.top = y + 'px'; };
-    const say3 = [['會後再說明', 27, 26], ['這題很好', 74, 48], ['我在開會', 32, 74]];
-    const bubs3 = cb => say3.map(([t, x, y], i) => { const b = document.createElement('button'); b.className = 'dg'; b.textContent = t; b.appendChild(document.createElement('s')); b.style.left = x + '%'; b.style.top = y + '%'; b.style.setProperty('--r', [-5, 4, -3][i] + 'deg'); b.style.animationDelay = i * .1 + 's'; if (cb) b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.dead) return; b.dead = 1; pop(b, i + 1); cb(); }); else b.style.pointerEvents = 'none'; area.appendChild(b); return b; });
-    const pop = (b, n) => { b.classList.add('hit'); Sound.play('swat'); Sound.combo(n); $('#tut-face').classList.remove('ouch'); void $('#tut-face').offsetWidth; $('#tut-face').classList.add('ouch'); };
-    const done = () => { if (!alive()) return; tutRun++; clear(); Store.tut = 1; save(); show('#tut', false); if (after) after(); };
+    const SET1 = [['會後再說明', 27, 26, 1], ['這題很好', 74, 48, 1], ['我在開會', 32, 74, 1]], SET2 = [['懂的都懂', 34, 20, 2], ['我不是在躲，我是在佈局', 50, 64, 3]];
+    const put = (set, cb) => set.map(([t, x, y, hp], i) => { const b = document.createElement('button'), q = document.createElement('s'); b.className = 'dg' + (hp === 3 ? ' gold' : hp === 2 ? ' rare' : ''); b.textContent = t; badge(q, hp); b.appendChild(q); b.style.left = x + '%'; b.style.top = y + '%'; b.style.setProperty('--r', [-5, 4, -3][i] + 'deg'); b.style.animationDelay = i * .1 + 's'; b.hp = hp; if (cb) b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.hp > 0 && knock(b) === 0) cb(); }); else b.style.pointerEvents = 'none'; area.appendChild(b); return b; });
+    let beat = 0; const knock = b => { b.hp--; if (b.hp > 0) { badge(b.lastChild, b.hp); crack(b); Sound.play('swat'); Sound.combo(++beat); hurt(); } else pop(b, ++beat); return b.hp; };
+    const hurt = () => { const f = $('#tut-face'); f.classList.remove('ouch'); void f.offsetWidth; f.classList.add('ouch'); };
+    const practice = async set => { clear(); mode(true); beat = 0; let left = set.length; await new Promise(r => put(set, () => { if (--left <= 0) r(); })); if (!alive()) throw 'stop'; $('#tut-mode').textContent = '漂亮！'; Sound.play('ding'); await wait(750); };
+    const demo = async set => { beat = 0; const B = put(set); await wait(500); hand.classList.add('on'); for (const b of B) { at(b.offsetLeft - 8, b.offsetTop + (b.hp === 3 ? 22 : 4), 420); await wait(480); while (b.hp > 0) { hand.classList.add('press'); await wait(110); knock(b); await wait(120); hand.classList.remove('press'); await wait(b.hp > 0 ? 190 : 20); } } await wait(450); };
+    const pop = (b, n) => { b.classList.add('hit'); Sound.play('swat'); Sound.combo(n); hurt(); };
+    const done = () => { if (!alive()) return; tutRun++; clear(); Store.tut = 2; save(); show('#tut', false); if (after) after(); };
     $('#tut-skip').onclick = done; clear(); show('#tut', true);
     (async () => {
       head(1, '他的藉口，點破它！', '抓到他之後，看到有 ✕ 的句子就點'); mode(false); $('#tut-face').style.display = ''; at(W * .5, 260, 0); await wait(300);
-      const B = bubs3(); await wait(500); hand.classList.add('on');
-      for (let i = 0; i < 3; i++) { at(B[i].offsetLeft - 8, B[i].offsetTop + 4, 420); await wait(480); hand.classList.add('press'); await wait(110); pop(B[i], i + 1); await wait(130); hand.classList.remove('press'); }
-      await wait(450); clear(); mode(true); let left = 3; await new Promise(r => bubs3(() => { if (--left <= 0) r(); })); if (!alive()) return; $('#tut-mode').textContent = '漂亮！'; Sound.play('ding'); await wait(750);
-      clear(); head(2, '會議通知，滑掉它！', '他會丟通知擋住畫面，用手指往旁邊甩'); mode(false); $('#tut-face').style.display = 'none'; Sound.play('mail');
+await demo(SET1); await practice(SET1);
+      clear(); head(2, '藍色 2 下，黃色 3 下！', '看右上角的數字，連點到它破掉'); mode(false); await wait(400); await demo(SET2); await practice(SET2);
+      clear(); head(3, '會議通知，滑掉它！', '他會丟通知擋住畫面，用手指往旁邊甩'); mode(false); $('#tut-face').style.display = 'none'; Sound.play('mail');
       const c = inviteCard(INVITES[0]); c.style.top = '8%'; c.style.setProperty('--r', '-3deg'); c.style.pointerEvents = 'none'; area.appendChild(c); at(area.offsetWidth * .3, 190, 0); await wait(700); hand.classList.add('on'); await wait(350); hand.classList.add('press'); await wait(200);
       c.style.animation = 'none'; c.style.transition = 'transform .45s ease-in-out'; void c.offsetWidth; c.style.transform = 'translate(calc(-50% + 110px),6px) rotate(8deg)'; at(area.offsetWidth * .3 + 110, 196, 450); await wait(430); fling(c, 120, 10); at(area.offsetWidth * .3 + 190, 200, 200); await wait(220); hand.classList.remove('press', 'on'); await wait(600);
       clear(); mode(true); Sound.play('mail'); await new Promise(r => { const d = inviteCard(INVITES[4], r); d.style.top = '8%'; d.style.setProperty('--r', '3deg'); area.appendChild(d); }); if (!alive()) return; $('#tut-mode').textContent = '學會了！開始找人'; Sound.play('ding'); await wait(850); done();
@@ -440,7 +445,7 @@
   /* ---------- 開場 ---------- */
   let paused = false; const pause = v => { if (v && st !== 'play' && st !== 'catch' && st !== 'jump') return; paused = v; show('#pause', v); v ? Sound.pause() : Sound.resume(); };
   const sb = $('#btn-snd'), sndIcon = () => { sb.classList.toggle('off', Sound.muted); sb.setAttribute('aria-label', Sound.muted ? '開啟聲音' : '關閉聲音'); }; sndIcon();
-  sb.onclick = () => { Sound.toggle(); sndIcon(); }; $('#btn-start').onclick = () => { Sound.start(); if (Store.tut) begin(); else tutorial(begin); }; $('#btn-again').onclick = begin; $('#btn-share').onclick = share; $('#btn-pause').onclick = () => pause(true); $('#btn-resume').onclick = () => pause(false);
+  sb.onclick = () => { Sound.toggle(); sndIcon(); }; $('#btn-start').onclick = () => { Sound.start(); if (Store.tut >= 2) begin(); else tutorial(begin); }; $('#btn-again').onclick = begin; $('#btn-share').onclick = share; $('#btn-pause').onclick = () => pause(true); $('#btn-resume').onclick = () => pause(false);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); Sound.pause(); } else if (!paused) Sound.resume(); });
   addEventListener('resize', resize);
   portrait(); loadStage(clamp(Store.stage | 0, 0, STAGES.length - 1)); toTitle(); pickUI(); Object.assign(cur, view, { az: -.5 }); resize();
