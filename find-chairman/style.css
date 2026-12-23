@@ -1,4 +1,4 @@
-@font-face{font-family:ChairFont;src:url(fonts/chair.woff?v=7) format("woff");font-weight:900;font-display:swap}
+@font-face{font-family:ChairFont;src:url(fonts/chair.woff?v=8) format("woff");font-weight:900;font-display:swap}
 :root{--ink:#3b2a3a;--red:#ff5d4d;--pink:#d8326b;--cream:#fff4e0;--gold:#ffc93c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#8fd7e2;color:var(--ink);font:900 16px/1.45 ChairFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
@@ -140,3 +140,9 @@ body[data-st=title] #btn-snd,body[data-st=end] #btn-snd{z-index:9}
 .rk.t1 i{background:var(--gold)}.rk.t2 i{background:#cfd8e3}.rk.t3 i{background:#eab07a}.rk.me{background:#ffe08a;box-shadow:0 0 0 3px var(--pink)}
 #board #rk-foot{margin:8px 0 0;font-size:16px}#rk-del{align-self:center;background:none;text-decoration:underline;font-size:13px;min-height:40px;padding:0 14px;color:#7a5a66}
 @media (max-height:700px){#end{padding-bottom:calc(var(--b) + 14px)}#end .card{padding:14px 16px 18px}#end .card .face{width:68px;margin-top:-48px}#end .card h2{font-size:29px}#e-time{font-size:27px;margin:0}#e-sub{font-size:14px}#e-info{margin:5px 0}#end .btn{min-height:50px}#end .row{margin-top:12px}}
+
+/* 回光光猴平台（標題、結算） */
+.back{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:16px;border-radius:17px;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink);font-size:17px;text-decoration:none;touch-action:manipulation}
+.layer.on .back{pointer-events:auto}.back:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.foot small{margin-top:12px}#end .back{margin-top:12px}
+@media (max-height:700px){.back{min-height:44px;margin-top:12px}#end .back{margin-top:10px}}
