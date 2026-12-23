@@ -7,13 +7,13 @@
   const angDamp = (a, b, k, dt) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * (1 - Math.exp(-k * dt)); };
 
   const START_TIME = 90, BONUS = 12, BONUS_SMALL = 5, PENALTY = 5, ASKS = 3;
-  // k：關卡類型；q：同事追問；dodge：他用來閃躲的話（要一句一句拍掉）
+  // k：關卡類型；q：同事追問；dodge：他用來閃躲的話（要一句一句點掉）；gold：大絕招金句（要點三下）
   const ROUNDS = [
-    { k: 'paper', clue: '三個人在看報紙，一份有挖洞', q: '條文什麼時候給大家看？' },
-    { k: 'box', clue: '有個紙箱，穿著尖頭皮鞋', q: '簽之前，有先問過大家嗎？' },
-    { k: 'clone', clue: '分身大會！認金墨鏡＋紅領帶', q: '會議紀錄在哪裡？' },
-    { k: 'pot', clue: '有盆植物，長了白頭髮', q: '為什麼不能講？' },
-    { k: 'bear', clue: '五隻熊，一隻穿尖頭皮鞋', q: '那到底什麼時候要講？' },
+    { k: 'paper', clue: '三個人在看報紙，一份有挖洞', q: '條文什麼時候給大家看？', gold: '這是保密的不能說，否則違法' },
+    { k: 'box', clue: '有個紙箱，穿著尖頭皮鞋', q: '簽之前，有先問過大家嗎？', gold: '對不起，我替你爭取了美好未來' },
+    { k: 'clone', clue: '分身大會！認金墨鏡＋紅領帶', q: '會議紀錄在哪裡？', gold: '真的談的很大一包啦！' },
+    { k: 'pot', clue: '有盆植物，長了白頭髮', q: '為什麼不能講？', gold: '我做那麼多年也沒領過那麼多欸！' },
+    { k: 'bear', clue: '五隻熊，一隻穿尖頭皮鞋', q: '那到底什麼時候要講？', gold: 'Schedule 嘛，總是會變的' },
     { k: 'run', clue: '他混在分身裡跑！點他三下', q: '' }
   ];
   const DODGE = ['會後再說明', '這題很好', '尊重程序', '我在開會', '不方便透露', '再研究看看', '下一題', '你先冷靜', '以公告為準', '我要趕車', '大家要理性', '這不是重點', '你問別人'];
@@ -165,15 +165,28 @@
     Object.assign(view, { dist: 12.5, pol: 1.16, tx: p.x, ty: 1.25, tz: p.z }); view.az = clamp(cur.az, -.95, .95); clearSight(true); crowd.forEach(c => { if (c.g.position.distanceTo(p) < 3.6) { c.face = Math.atan2(p.x - c.g.position.x, p.z - c.g.position.z); hop(c, .8); } });
   }
   function addTime(v) { time = clamp(time + v, 0, 99); const e = $('#plus'); e.textContent = (v > 0 ? '+' : '−') + Math.abs(v); e.classList.toggle('bad', v < 0); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
-  /* 追問：他丟出一堆閃躲的話，限時內全部拍掉才算問到底 */
-  const DSLOT = [[25, 33], [74, 39], [26, 67], [73, 72], [50, 80], [50, 27]];
+  /* 追問：他丟出一堆藉口，玩家要一句一句點掉，最後點破一句大絕招。第一題會等玩家點下第一句才開始倒數 */
+  const DSLOT = [[26, 44], [74, 50], [27, 70], [73, 76], [50, 60]];
   function openDodge() {
-    const n = clamp(3 + round, 3, 6), box = $('#dodge'); dg = { left: n, t: 2.4 + n * .32, max: 2.4 + n * .32, done: 0 }; box.innerHTML = '<div class="q"><i>追問</i><span></span><em></em></div>'; box.querySelector('span').textContent = ROUNDS[round].q; box.classList.add('on');
-    const words = DODGE.slice().sort(() => Math.random() - .5), sl = DSLOT.slice(0, n).sort(() => Math.random() - .5);
-    sl.forEach((p, i) => { const b = document.createElement('button'); b.className = 'dg'; b.textContent = words[i]; b.style.left = p[0] + rnd(-3, 3) + '%'; b.style.top = p[1] + rnd(-2, 2) + '%'; b.style.animationDelay = i * .1 + 's'; b.style.setProperty('--r', rnd(-9, 9) + 'deg'); b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.dead || !dg || dg.done) return; b.dead = 1; b.classList.add('hit'); Sound.play('swat'); navigator.vibrate && navigator.vibrate(15); shake = .05; if (--dg.left <= 0) closeDodge(true); }); box.appendChild(b); });
-    Sound.talk(150, 9);
+    const n = clamp(2 + round, 3, 5), box = $('#dodge'), max = 4 + n * .32; dg = { left: n, t: max, max, done: 0, wait: round === 0, idle: 0, gold: 0 };
+    box.innerHTML = '<div class="q"><i>追問</i><span></span><em></em></div><div class="how"><b>點掉他的藉口！</b><u></u></div><div class="hand"><svg viewBox="0 0 48 60"><path d="M17 33V9a5 5 0 0 1 10 0v17l12 3c4 1 6 4 5 8l-3 14c-1 4-4 6-8 6H22c-3 0-5-1-7-4L5 39c-2-4 3-8 7-5z"/></svg></div>'; box.querySelector('.q span').textContent = ROUNDS[round].q; box.classList.add('on');
+    const words = DODGE.slice().sort(() => Math.random() - .5); DSLOT.slice(0, n).forEach((p, i) => bubble(words[i], p, i * .1, 1)); left(); Sound.talk(150, 9);
   }
-  function closeDodge(ok) { dg.done = 1; dg.t = 1.15; $('#dodge').classList.remove('on'); if (ok) { solved++; addTime(BONUS); Sound.play('ding'); say(boss, pick(STUCK), 1.2, 'boss'); } else { addTime(BONUS_SMALL); Sound.play('slip'); say(boss, pick(FLEE), 1.2, 'boss'); Sound.talk(170, 6); } }
+  function left() { const u = $('#dodge u'); if (u) u.textContent = dg.gold ? '大絕招！連點三下' : `還有 ${dg.left} 句`; }
+  function bubble(t, p, delay, hp) {
+    const b = document.createElement('button'), x = document.createElement('s'); b.className = 'dg' + (hp > 1 ? ' gold' : ''); b.textContent = t; b.appendChild(x); b.style.left = p[0] + '%'; b.style.top = `max(${p[1]}%, calc(var(--t) + 325px))`; b.style.animationDelay = delay + 's'; b.style.setProperty('--r', rnd(-6, 6) + 'deg');
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (hp <= 0 || !dg || dg.done) return; hp--; dg.wait = false; dg.idle = 0; $('#dodge .hand').classList.remove('on'); navigator.vibrate && navigator.vibrate(15); shake = .05; Sound.play('swat');
+      if (hp > 0) { b.classList.remove('crack'); void b.offsetWidth; b.classList.add('crack'); b.style.setProperty('--r', rnd(-14, 14) + 'deg'); return; }
+      b.classList.add('hit'); if (dg.gold) return closeDodge(true); if (--dg.left <= 0) { dg.gold = 1; Sound.play('pop'); Sound.talk(150, 9); bubble(ROUNDS[round].gold, [50, 58], .12, 3); } left();
+    }); $('#dodge').appendChild(b);
+  }
+  function dodgeTick(dt) { // 沒動作就伸手指出來要點哪裡
+    if (dg.wait) dg.t = dg.max; else dg.t -= dt; dg.idle += dt; if (dg.done) return;
+    const e = $('#dodge em'); if (e) e.style.transform = `scaleX(${clamp(dg.t / dg.max, 0, 1)})`;
+    const h = $('#dodge .hand'), b = $('#dodge .dg:not(.hit)'); if (h && b && dg.idle > (round === 0 ? .5 : 1.3)) { h.style.left = b.offsetLeft + b.offsetWidth * .22 + 'px'; h.style.top = b.offsetTop + 8 + 'px'; h.classList.add('on'); }
+  }
+  function closeDodge(ok) { dg.done = 1; dg.t = 1.15; $('#dodge').classList.remove('on'); if (ok) { solved++; addTime(BONUS); stamp('問倒他了！'); Sound.play('ding'); say(boss, pick(STUCK), 1.2, 'boss'); } else { addTime(BONUS_SMALL); stamp('被他閃掉！'); Sound.play('slip'); say(boss, pick(FLEE), 1.2, 'boss'); Sound.talk(170, 6); } }
   function wrong(p, t) { hop(p, 1); say(p, t, 1.5); Sound.play('buzz'); if (p.wrong === round) return; p.wrong = round; addTime(-PENALTY); used += PENALTY; shake = .07; }
   function stamp(t) { const e = $('#stamp'); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
   let solved = 0;
@@ -312,7 +325,7 @@
     }
     if (st === 'catch') {
       if (!dg && stT > 1) openDodge();
-      if (dg) { dg.t -= dt; const e = $('#dodge em'); if (e && !dg.done) e.style.transform = `scaleX(${clamp(dg.t / dg.max, 0, 1)})`; if (dg.t <= 0) { if (!dg.done) closeDodge(false); else { dg = null; Sound.duck(false); clearBubs(); round++; updHud(); jumpAway(() => { Sound.play('thud'); hide(); }); } } }
+      if (dg) { dodgeTick(dt); if (dg.t <= 0) { if (!dg.done) closeDodge(false); else { dg = null; Sound.duck(false); clearBubs(); round++; updHud(); jumpAway(() => { Sound.play('thud'); hide(); }); } } }
     }
     if (st === 'jump' && jumpV && jumpV.y > .3) { view.ty = damp(view.ty, 4, 3, dt); }
     if (st === 'win') { view.az += dt * .12; if (rnd() < dt * 3) confetti(boss.g.position.x + rnd(-3, 3), 2, boss.g.position.z + rnd(-3, 3), 9); if (stT > 3.6) { setState('end'); endCard(true); } }

@@ -1,4 +1,4 @@
-@font-face{font-family:ChairFont;src:url(fonts/chair.woff?v=2) format("woff");font-weight:900;font-display:swap}
+@font-face{font-family:ChairFont;src:url(fonts/chair.woff?v=3) format("woff");font-weight:900;font-display:swap}
 :root{--ink:#3b2a3a;--red:#ff5d4d;--pink:#d8326b;--cream:#fff4e0;--gold:#ffc93c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#8fd7e2;color:var(--ink);font:900 16px/1.45 ChairFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
@@ -64,3 +64,18 @@ body:not([data-st=title]):not([data-st=end]):not([data-st=lose]) #btn-snd{top:ca
 #dodge .q i{font-style:normal;background:var(--pink);color:#fff;border-radius:9px;padding:1px 9px;margin-right:9px;font-size:15px}#dodge .q em{position:absolute;left:0;right:0;bottom:0;height:9px;background:var(--red);transform-origin:0 0}
 .dg{position:absolute;min-height:58px;padding:8px 17px;font-size:21px;white-space:nowrap;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);transform:translate(-50%,-50%) rotate(var(--r));animation:dg .32s cubic-bezier(.2,1.9,.4,1) backwards;pointer-events:none;touch-action:none}#dodge.on .dg{pointer-events:auto}
 @keyframes dg{from{transform:translate(-50%,-50%) scale(0)}}.dg.hit{animation:dgh .3s both;pointer-events:none!important;background:var(--gold)}@keyframes dgh{30%{transform:translate(-50%,-50%) scale(1.25) rotate(var(--r))}to{transform:translate(-50%,60vh) rotate(70deg);opacity:0}}
+
+/* 追問：壓暗背景，讓玩家知道現在輪到他點 */
+#dodge.on{background:rgba(40,24,40,.5)}
+#dodge .how{position:absolute;left:0;right:0;top:calc(var(--t) + 212px);text-align:center;color:#fff}
+#dodge .how b{display:block;font-size:min(9.5vw,42px);line-height:1.15;color:var(--gold);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;animation:beat .6s infinite alternate}
+#dodge .how u{display:inline-block;text-decoration:none;font-size:18px;background:var(--ink);border-radius:10px;padding:2px 14px;margin-top:4px}
+@keyframes beat{to{transform:scale(1.06)}}
+.dg s{position:absolute;right:-13px;top:-15px;width:32px;height:32px;border-radius:50%;background:var(--red);border:3px solid var(--ink)}
+.dg s::before,.dg s::after{content:"";position:absolute;left:5px;top:11px;width:16px;height:4px;border-radius:2px;background:#fff;transform:rotate(45deg)}.dg s::after{transform:rotate(-45deg)}
+.dg.gold{width:min(80vw,330px);white-space:normal;font-size:27px;line-height:1.3;padding:20px 18px;background:var(--gold);border-width:5px;text-wrap:balance}
+.dg.gold.hit{background:#fff}.dg.crack{animation:crack .22s}
+@keyframes crack{0%{transform:translate(-50%,-50%) scale(.82) rotate(var(--r))}50%{transform:translate(-46%,-52%) scale(1.08) rotate(var(--r))}100%{transform:translate(-50%,-50%) rotate(var(--r))}}
+#dodge .hand{position:absolute;width:58px;opacity:0;pointer-events:none;z-index:3}#dodge .hand.on{opacity:1;animation:hand .55s infinite alternate}
+.hand svg{width:100%;display:block;fill:#fff;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+@keyframes hand{from{transform:translate(8px,16px)}to{transform:translate(0,0) scale(.9)}}
