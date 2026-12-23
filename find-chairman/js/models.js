@@ -34,7 +34,7 @@
       g.setAttribute('color', new T.BufferAttribute(a, 3));
       this.g.push(g); return this;
     }
-    box(w, h, d, c, x, y, z, o = {}) { return this.add(new T.RoundedBoxGeometry(w, h, d, o.seg || 2, Math.min(o.r === undefined ? .05 : o.r, w / 2.01, h / 2.01, d / 2.01)), c, x, y, z, o); }
+    box(w, h, d, c, x, y, z, o = {}) { return this.add(new T.RoundedBoxGeometry(w, h, d, o.seg || (Math.max(w, h, d) < .4 ? 1 : 2), Math.min(o.r === undefined ? .05 : o.r, w / 2.01, h / 2.01, d / 2.01)), c, x, y, z, o); }
     cube(w, h, d, c, x, y, z, o) { return this.add(new T.BoxGeometry(w, h, d), c, x, y, z, o); }
     ball(r, c, x, y, z, o = {}) { return this.add(new T.SphereGeometry(r, o.a || 14, o.b || 10), c, x, y, z, o); }
     cyl(r1, r2, h, c, x, y, z, o = {}) { return this.add(new T.CylinderGeometry(r1, r2, h, o.a || 18), c, x, y, z, o); }
@@ -69,8 +69,9 @@
       case 'pony': shell(1.6); k.ball(.1, '#ff8fa3', 0, y + .16, -.36, { a: 8, b: 6 }); k.ball(.15, c, 0, y - .06, -.46, { s: [.8, 1.7, .8] }); k.ball(.14, c, .12, y + .22, .22, { s: [1.7, .6, .8] }); break;
       case 'bun': shell(1.55); k.ball(.17, c, 0, y + .43, -.06); k.ball(.13, c, -.12, y + .22, .23, { s: [1.7, .6, .8] }); break;
       case 'spiky': shell(1.4); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; k.add(new T.ConeGeometry(.09, .22, 7), c, Math.cos(a) * .2, y + .33, Math.sin(a) * .2 - .02, { rz: -Math.cos(a) * .7, rx: Math.sin(a) * .7 }); } k.add(new T.ConeGeometry(.1, .24, 7), c, 0, y + .42, 0); break;
-      case 'curly': for (let i = 0; i < 20; i++) { const a = i * 2.4, h = i / 20; k.ball(.13, c, Math.cos(a) * .33 * Math.sqrt(1 - h * h * .8), y + .06 + h * .34, Math.sin(a) * .33 * Math.sqrt(1 - h * h * .8) - .06, { a: 8, b: 6 }); } break;
+      case 'curly': for (let i = 0; i < 20; i++) { const a = i * 2.4, h = i / 20; k.ball(.13, c, Math.cos(a) * .33 * Math.sqrt(1 - h * h * .8), y + .06 + h * .34, Math.sin(a) * .33 * Math.sqrt(1 - h * h * .8) - .06, { a: 8, b: 5 }); } break;
       case 'bald': for (const s of [-1, 1]) k.ball(.12, c, s * .32, y - .02, -.08, { s: [.5, .9, 1.2] }); k.cap(.012, .14, c, .02, y + .38, 0, { rz: 1.1, a: 5 }); break;
+      case 'silver': shell(1.5); tuft(k, y + .3, .06, .92, c); break;
       case 'cap': shell(1.5); k.add(new T.SphereGeometry(.4, 18, 9, 0, 6.29, 0, 1.4), '#ff7a59', 0, y + .03, 0); k.cyl(.24, .24, .035, '#e4633f', 0, y + .11, .34, { s: [1, 1, .8] }); break;
       case 'helmet': k.add(new T.SphereGeometry(.42, 20, 10, 0, 6.29, 0, 1.5), '#ffd23f', 0, y + .03, 0); k.cyl(.45, .47, .04, '#f2b90c', 0, y + .06, .03); k.box(.09, .06, .7, '#fff0a8', 0, y + .43, 0, { r: .03 }); break;
       case 'hood': k.add(new T.SphereGeometry(.425, 20, 14, Math.PI * .5 + .82, Math.PI * 2 - 1.64), '#f4f8fb', 0, y - .02, -.01); k.add(new T.SphereGeometry(.42, 20, 8, 0, 6.29, 0, .95), '#f4f8fb', 0, y - .02, 0); break;
@@ -89,6 +90,8 @@
     k.cyl(.09, .1, .1, c.skin, 0, .93, 0);
     if (c.vest) { k.lathe([[.262, .05], [.285, .16], [.258, .34], [.2, .47]], c.vest, 0, .385, 0, { s: [c.fat, 1, c.fat * .87] }); k.tor(.275, .018, '#fff7c4', 0, .56, 0, { rx: Math.PI / 2, s: [c.fat, c.fat * .87, 1] }); }
     if (c.badge) { for (const s of [-1, 1]) k.cap(.011, .28, c.badge, s * .055, .77, .205, { rz: s * -.3, rx: -.32, a: 5 }); k.box(.12, .15, .02, '#ffffff', 0, .59, .25, { r: .015 }); k.box(.05, .055, .01, c.badge, 0, .61, .262, { r: .005 }); }
+    if (c.collar) for (const q of [-1, 1]) k.box(.13, .05, .1, '#ffffff', q * .075, .905, .11, { rz: q * -.45, rx: .5, r: .02 });
+    if (c.tie) { k.ball(.04, c.tie, 0, .865, .165, { a: 8, b: 6 }); k.box(.085, .27, .025, c.tie, 0, .72, .235, { rx: -.24, r: .012 }); }
     if (c.apron) { k.lathe([[.27, 0], [.29, .16], [.26, .3]], c.apron, 0, .37, .012, { s: [.98, 1, .9] }); }
     const body = k.mesh(); g.add(body);
 
@@ -103,7 +106,7 @@
     const arm = (s, item) => {
       const a = new Kit(); a.cap(.075, .24, c.top, 0, -.14, 0); a.ball(.075, suit ? '#9fc6e6' : c.skin, 0, -.32, 0, { a: 10, b: 8 });
       if (item) items[item](a);
-      const m = a.mesh(); m.position.set(s * .235 * c.fat, .82, 0); m.rotation.z = s * .22; g.add(m); return m;
+      const m = a.mesh(); m.castShadow = false; m.position.set(s * .235 * c.fat, .82, 0); m.rotation.z = s * .22; g.add(m); return m;
     };
     const armL = arm(-1, c.itemL), armR = arm(1, c.item);
     if (c.item) armR.rotation.x = -1.15; if (c.itemL) armL.rotation.x = -1.15;
@@ -118,52 +121,48 @@
     paper(a) { a.box(.26, .34, .02, '#ffffff', -.08, -.4, .1, { rx: Math.PI / 2 - .2, r: .01 }); }
   };
 
-  /* 虛構的理事長：招牌是超大飛機頭、金墨鏡、桃紅西裝、尖頭皮鞋 */
-  const BOSS = { suit: '#d8326b', suit2: '#a81f50', hair: '#4a2718', hair2: '#6d3c22', gold: '#ffc93c', shoe: '#fff3d6', skin: '#f3bf94' };
-  function pompadour(k, y, z, s = 1) { // 往前衝的飛機頭：後低前高，前端捲起來
-    const seg = [[-.12, -.24, .19, 1.5], [-.02, -.09, .22, 1.52], [.07, .08, .235, 1.42], [.12, .26, .215, 1.3], [.1, .41, .165, 1.2]];
-    seg.forEach(([dy, dz, r, w]) => k.ball(r * s, BOSS.hair, 0, y + dy * s, z + dz * s, { s: [w, .95, 1.1], a: 20, b: 14 }));
-    for (const q of [-1.5, -.5, .5, 1.5]) for (let i = 0; i < 22; i++) { const t = i / 21, dz = -.2 + t * .7, dy = .02 + Math.sin(t * 2.35 + .25) * .3 - Math.abs(q) * .045; k.ball(.025 * s, '#8a4f2c', q * .115 * s * (1 - t * .22), y + dy * s, z + dz * s, { a: 6, b: 5, s: [1, .8, 2.3], rx: -Math.cos(t * 2.35 + .25) * .8 }); }
+  /* 虛構的理事長：天藍襯衫、深色長褲、白髮旁分。真假看三點：金框墨鏡、紅領帶、尖頭皮鞋 */
+  const BOSS = { shirt: '#7cc8f5', pants: '#2f3550', hair: '#f6f5f0', hair2: '#d9dce0', gold: '#ffc93c', tie: '#e8372f', shoe: '#8b4722', skin: '#eeb88d' };
+  function tuft(k, y, z, s = 1, c = BOSS.hair) { // 旁分白髮，往一邊甩過去
+    [[-.2, -.05, .02, .15], [-.08, .02, .08, .19], [.08, .05, .1, .2], [.21, .01, .08, .16], [.29, -.09, .05, .11]].forEach(([dx, dy, dz, r]) => k.ball(r * s, c, dx * s, y + dy * s, z + dz * s, { s: [1.15, .85, 1.25], a: 14, b: 10 }));
+    for (let q = 0; q < 3; q++) for (let i = 0; i < 6; i++) { const t = i / 5; k.ball(.02 * s, '#c3c8d0', (-.16 + t * .42) * s, y + (.13 + Math.sin(t * 3) * .1 - q * .055) * s, z + (.1 + q * .095) * s, { a: 5, b: 3, s: [3, .7, .9] }); }
   }
-  function bossShoes(k, sp = .13) { for (const s of [-1, 1]) { k.ball(.12, BOSS.shoe, s * sp, .075, .07, { s: [.9, .62, 1.55], ao: .2, aoh: .12 }); k.add(new T.ConeGeometry(.075, .2, 10), BOSS.shoe, s * sp, .065, .28, { rx: Math.PI / 2 - .25 }); k.box(.11, .022, .05, BOSS.gold, s * sp, .14, .09, { r: .008 }); } }
+  function bossShoes(k, sp = .13) { for (const s of [-1, 1]) { k.ball(.12, BOSS.shoe, s * sp, .075, .07, { s: [.9, .62, 1.55] }); k.add(new T.ConeGeometry(.075, .22, 10), BOSS.shoe, s * sp, .068, .29, { rx: Math.PI / 2 - .3 }); k.box(.12, .025, .055, BOSS.gold, s * sp, .142, .09, { r: .008 }); } }
+  function plainShoes(k, sp = .13) { for (const s of [-1, 1]) k.ball(.125, '#ffffff', s * sp, .075, .07, { s: [.95, .62, 1.4] }); }
+  function shades(k, y, z, w = .125, f = 1) { for (const s of [-1, 1]) { k.box(.2 * f, .14 * f, .05, '#3b1f4d', s * w, y, z, { r: .05, ry: s * .2, seg: 3 }); k.tor(.088 * f, .015, BOSS.gold, s * w, y, z + .025, { s: [1.12, .82, 1], ry: s * .2 }); } }
   function boss() {
     const g = new T.Group(); let k = new Kit();
-    for (const s of [-1, 1]) k.cap(.105, .22, BOSS.suit2, s * .13, .28, 0, { ao: .3, aoh: .4 });
+    for (const s of [-1, 1]) k.cap(.105, .22, BOSS.pants, s * .13, .28, 0, { ao: .3, aoh: .4 });
     bossShoes(k);
-    k.lathe([[0, 0], [.22, 0], [.29, .05], [.3, .17], [.29, .34], [.24, .47], [.11, .55], [0, .56]], BOSS.suit, 0, .38, 0, { s: [1, 1, .85], ao: .2, ao0: .38, aoh: .3 });
-    k.add(new T.ConeGeometry(.12, .3, 4), '#ffffff', 0, .8, .165, { rx: Math.PI - .2, s: [1, 1, .4] });
-    for (const s of [-1, 1]) { k.ball(.07, BOSS.gold, s * .07, .895, .235, { s: [1, .75, .5], a: 8, b: 6 }); k.box(.07, .24, .03, BOSS.suit2, s * .12, .79, .21, { rz: s * -.42, rx: -.25, r: .012 }); }
-    k.ball(.035, '#e8a400', 0, .895, .255, { a: 8, b: 6 });
-    k.tor(.305, .035, BOSS.gold, 0, .66, 0, { rx: Math.PI / 2, ry: .62, s: [1.05, .9, 1], a: 28 });
-    for (let i = 0; i < 2; i++) k.ball(.022, BOSS.gold, .02, .5 + i * .09, .27, { a: 8, b: 6 });
+    k.lathe([[0, 0], [.21, 0], [.27, .05], [.285, .17], [.265, .34], [.21, .47], [.11, .54], [0, .55]], BOSS.shirt, 0, .38, 0, { s: [1, 1, .86], ao: .2, ao0: .38, aoh: .3 });
+    k.tor(.262, .026, '#5a3522', 0, .43, 0, { rx: Math.PI / 2, s: [1, .86, 1] }); k.box(.09, .07, .03, BOSS.gold, 0, .43, .232, { r: .01 });
+    for (const s of [-1, 1]) k.box(.14, .055, .1, '#ffffff', s * .08, .915, .12, { rz: s * -.45, rx: .5, r: .02 });
+    k.box(.12, .1, .02, '#a4dbfa', -.14, .74, .215, { rx: -.2, ry: -.35, r: .01 });
+    k.ball(.045, BOSS.tie, 0, .87, .18, { a: 8, b: 6 }); k.box(.1, .32, .028, BOSS.tie, 0, .7, .25, { rx: -.2, r: .012 });
     k.cyl(.1, .11, .1, BOSS.skin, 0, .94, 0);
-    const body = k.mesh(GLOSS); g.add(body);
+    const body = k.mesh(); g.add(body);
     k = new Kit();
-    k.ball(.37, BOSS.skin, 0, .34, 0, { s: [1, .95, .96], a: 24, b: 18 });
-    for (const s of [-1, 1]) k.ball(.075, BOSS.skin, s * .365, .31, 0, { s: [.6, 1, .9], a: 8, b: 6 });
-    k.add(new T.SphereGeometry(.39, 20, 10, 0, 6.29, 0, 1.45), BOSS.hair, 0, .36, -.02, { rx: -.42 });
-    for (const s of [-1, 1]) k.cap(.04, .12, BOSS.hair, s * .345, .29, .1, { a: 8 });
-    pompadour(k, .74, .06, 1.12);
-    for (const s of [-1, 1]) { k.box(.2, .14, .05, '#3b1f4d', s * .125, .345, .345, { r: .05, ry: s * .2, seg: 3 }); k.tor(.088, .014, BOSS.gold, s * .125, .345, .37, { s: [1.12, .82, 1], ry: s * .2 }); k.box(.07, .018, .01, '#c9a6ff', s * .125 - .03, .375, .377, { rz: .5, r: .004 }); }
-    k.cap(.013, .05, BOSS.gold, 0, .36, .39, { rz: Math.PI / 2, a: 6 });
-    k.ball(.045, '#e9a97b', 0, .265, .375, { a: 10, b: 8 });
-    for (const s of [-1, 1]) k.cap(.026, .09, BOSS.hair, s * .06, .2, .35, { rz: Math.PI / 2 + s * .42, a: 8 });
-    k.ball(.03, '#8c2f38', 0, .145, .34, { s: [1.3, .8, .4], a: 8, b: 6 });
-    const head = k.mesh(GLOSS); head.position.y = .95; g.add(head);
-    const arm = s => { const a = new Kit(); a.cap(.085, .24, BOSS.suit, 0, -.14, 0); a.cyl(.075, .08, .05, '#ffffff', 0, -.3, 0); a.ball(.078, BOSS.skin, 0, -.36, 0, { a: 10, b: 8 }); const m = a.mesh(GLOSS); m.position.set(s * .28, .84, 0); m.rotation.z = s * .25; g.add(m); return m; };
+    k.ball(.365, BOSS.skin, 0, .34, 0, { s: [1, .95, .96], a: 24, b: 18 });
+    for (const s of [-1, 1]) { k.ball(.075, BOSS.skin, s * .36, .31, 0, { s: [.6, 1, .9], a: 8, b: 6 }); k.cap(.035, .1, BOSS.hair, s * .34, .31, .09, { a: 8 }); k.cap(.018, .08, BOSS.hair, s * .13, .475, .325, { rz: Math.PI / 2 + s * .25, a: 6 }); }
+    k.add(new T.SphereGeometry(.385, 20, 10, 0, 6.29, 0, 1.5), BOSS.hair, 0, .36, -.02, { rx: -.38 });
+    tuft(k, .67, .06, 1); shades(k, .345, .345);
+    k.cap(.013, .05, BOSS.gold, 0, .36, .39, { rz: Math.PI / 2, a: 6 }); k.ball(.04, '#dd9f73', 0, .262, .37, { a: 10, b: 8 });
+    k.ball(.035, '#8c2f38', .03, .175, .335, { s: [1.5, .7, .4], a: 10, b: 6 });
+    const head = k.mesh(); head.position.y = .95; g.add(head);
+    const arm = s => { const a = new Kit(); a.cap(.08, .12, BOSS.shirt, 0, -.08, 0); a.cap(.062, .16, BOSS.skin, 0, -.22, 0); a.ball(.076, BOSS.skin, 0, -.35, 0, { a: 10, b: 8 }); if (s > 0) a.tor(.068, .018, BOSS.gold, 0, -.28, 0, { rx: Math.PI / 2, a: 12 }); const m = a.mesh(); m.position.set(s * .27, .83, 0); m.rotation.z = s * .25; g.add(m); return m; };
     const armL = arm(-1), armR = arm(1);
     g.userData = { body, head, armL, armR, rx: 0, lx: 0 };
     return g;
   }
 
   /* 偽裝 */
-  function newspaper() {
+  function newspaper(holes = true) {
     const k = new Kit();
     for (const s of [-1, 1]) {
       k.box(.42, .56, .02, '#f4efe2', s * .2, 0, 0, { ry: s * -.22, r: .008 });
       k.box(.3, .05, .01, '#4b4654', s * .2, .2, .018, { ry: s * -.22, r: .004 });
       for (let i = 0; i < 4; i++) k.box(.3, .018, .008, '#b9b2a6', s * .2, -.04 - i * .055, .018, { ry: s * -.22, r: .003 });
-      k.cyl(.05, .05, .02, '#3b1f4d', s * .13, .09, .022, { rx: Math.PI / 2 });
+      if (holes) k.cyl(.05, .05, .02, '#3b1f4d', s * .13, .09, .022, { rx: Math.PI / 2 }); else k.box(.2, .13, .01, ['#8fd3ea', '#f2b39a'][s > 0 ? 1 : 0], s * .2, .07, .02, { ry: s * -.22, r: .004 });
     }
     return k.mesh();
   }
@@ -194,7 +193,7 @@
     k.ball(.47, c, 0, .36, 0, { s: [1.06, .92, .95], a: 22, b: 16 });
     for (const s of [-1, 1]) { k.ball(.15, c, s * .35, .74, 0); k.ball(.09, l, s * .35, .74, .09); k.ball(.05, DARK, s * .17, .41, .42, { s: [1, 1.2, .5] }); k.ball(.06, '#f08a7a', s * .29, .29, .37, { s: [1, .7, .4], ry: s * .6 }); }
     k.ball(.17, l, 0, .27, .39, { s: [1.15, .8, .7] }); k.ball(.055, DARK, 0, .33, .5, { s: [1.2, .8, .7] });
-    if (fake) pompadour(k, .84, .1, .62);
+    if (fake) tuft(k, .8, .1, .6);
     const head = k.mesh(); head.position.y = .98; g.add(head);
     const arm = s => { const a = new Kit(); a.cap(.12, .2, c, 0, -.15, 0); a.ball(.1, l, 0, -.32, .03); const m = a.mesh(); m.position.set(s * .34, .88, 0); m.rotation.z = s * .5; g.add(m); return m; };
     const armL = arm(-1), armR = arm(1);
@@ -206,5 +205,5 @@
     k.ball(.016, '#ff6b81', 0, .305, .312, { a: 6, b: 5 }); k.cap(.032, .26, c, 0, .32, -.24, { rx: -.35, a: 7 }); return k.mesh();
   }
 
-  window.Models = { Kit, MAT, GLOSS, clay, person, boss, bossShoes, pompadour, newspaper, carton, plant, bear, cat, SKIN, BOSS };
+  window.Models = { Kit, MAT, GLOSS, clay, person, boss, bossShoes, plainShoes, tuft, shades, newspaper, carton, plant, bear, cat, SKIN, BOSS };
 })();

@@ -41,6 +41,9 @@
     poof() { noise(.35, 1500, 200, { v: .4, type: 'lowpass' }); tone(420, 90, .22, { v: .2 }); },
     slip() { tone(1300, 260, .42, { type: 'triangle', v: .22 }); tone(150, 60, .2, { v: .45, dl: .4 }); },
     sneeze() { noise(.2, 700, 1600, { v: .1 }); noise(.22, 4500, 900, { v: .5, dl: .26 }); tone(480, 170, .2, { type: 'sawtooth', v: .12, dl: .26 }); },
+    swat() { tone(700, 180, .09, { type: 'square', v: .09 }); noise(.07, 2600, 700, { v: .3 }); },
+    ding() { [79, 84, 91].forEach((n, i) => tone(N(n), N(n), .3, { v: .22, dl: i * .07 })); },
+    buzz() { tone(150, 120, .16, { type: 'sawtooth', v: .13 }); tone(150, 105, .24, { type: 'sawtooth', v: .13, dl: .18 }); },
     tick() { tone(1100, 1100, .04, { type: 'square', v: .05 }); },
     lose() { [64, 63, 62, 61].forEach((n, i) => tone(N(n - 7), N(n - 7.4), i === 3 ? .8 : .26, { type: 'sawtooth', v: .12, dl: i * .28 })); },
     win() { [60, 64, 67, 72, 67, 72, 76].forEach((n, i) => { for (const u of [0, 7]) tone(N(n + u), N(n + u), i === 6 ? 1 : .2, { type: 'triangle', v: .17, dl: i * .13 }); }); for (let i = 0; i < 12; i++) noise(.15, 1200 + i * 100, 700, { v: .1, dl: .8 + i * .09 }); }

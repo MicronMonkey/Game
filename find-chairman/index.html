@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#6fcbe0">
 <meta name="description" content="午休 90 秒，把躲起來的理事長找出來。3D 找人小遊戲，手機直接玩。">
 <meta property="og:title" content="理事長去哪了？">
-<meta property="og:description" content="午休 90 秒，他躲 5 次，你抓得到幾次？">
-<meta property="og:image" content="https://micronmonkey.github.io/Game/find-chairman/og.jpg">
+<meta property="og:description" content="午休 90 秒，他躲 6 次，你抓得到幾次？">
+<meta property="og:image" content="https://micronmonkey.github.io/Game/find-chairman/og.jpg?v=2">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <title>理事長去哪了？</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-st="title">
 <canvas id="c" aria-label="3D 遊戲畫面"></canvas>
@@ -19,7 +19,7 @@
 <section id="title" class="layer on">
   <h1><span>理事長</span><span class="big">去哪了<em>？</em></span></h1>
   <div class="foot">
-    <p>午休只剩 90 秒，他會躲 5 次</p>
+    <p>午休只剩 90 秒，他會躲 6 次</p>
     <button id="btn-start" class="btn">開始找人</button>
     <small>人物與公司皆為虛構</small>
   </div>
@@ -27,14 +27,14 @@
 
 <section id="hud" class="layer">
   <div class="top">
-    <div class="poster"><img class="face" alt="協尋對象：飛機頭、金墨鏡、桃紅西裝"><b>協尋</b></div>
-    <div class="mid"><div id="timer"><div id="bar"></div><b id="time">90</b><span id="plus"></span></div><div id="dots"></div></div>
+    <div class="poster"><img class="face" alt="協尋對象：白髮、金墨鏡、天藍襯衫、紅領帶"><b>協尋</b></div>
+    <div class="mid"><div id="timer"><div id="bar"></div><b id="time">90</b><span id="plus"></span></div><div id="dots"></div><div id="asks"></div></div>
     <button id="btn-pause" class="ico" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   </div>
   <div class="clue"><i>線索</i><span id="clue"></span></div>
-  <div id="tip"><b>左右滑動</b>換角度<br><b>點同事</b>問他往哪跑</div>
+  <div id="tip"><b>左右滑動</b>換角度<br><b>點同事</b>問他往哪跑（每次限 3 位）</div>
 </section>
-<div id="banner"></div><div id="stamp"></div>
+<div id="dodge"></div><div id="banner"></div><div id="stamp"></div>
 
 <section id="end" class="layer">
   <div class="card">
@@ -48,9 +48,9 @@
 <section id="pause" class="layer"><div class="card"><h2>暫停</h2><p>他趁機喘口氣</p><button id="btn-resume" class="btn">繼續找</button></div></section>
 <button id="btn-snd" class="ico" aria-label="關閉聲音"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
 <div id="loading"><b>正在找他的皮鞋…</b></div>
-<script src="lib/three.js"></script><script src="js/models.js"></script><script src="js/world.js"></script><script src="js/audio.js"></script>
+<script src="lib/three.js"></script><script src="js/models.js?v=2"></script><script src="js/world.js?v=2"></script><script src="js/audio.js?v=2"></script>
 <script>
-(function(){var go=function(){var s=document.createElement('script');s.src='js/game.js';document.body.appendChild(s)};
+(function(){var go=function(){var s=document.createElement('script');s.src='js/game.js?v=2';document.body.appendChild(s)};
 var f=document.fonts&&document.fonts.load?document.fonts.load('900 40px ChairFont','理事長'):Promise.resolve();
 Promise.race([f,new Promise(function(r){setTimeout(r,2500)})]).then(go,go)})();
 </script>

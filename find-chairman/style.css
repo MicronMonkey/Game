@@ -1,4 +1,4 @@
-@font-face{font-family:ChairFont;src:url(fonts/chair.woff) format("woff");font-weight:900;font-display:swap}
+@font-face{font-family:ChairFont;src:url(fonts/chair.woff?v=2) format("woff");font-weight:900;font-display:swap}
 :root{--ink:#3b2a3a;--red:#ff5d4d;--pink:#d8326b;--cream:#fff4e0;--gold:#ffc93c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#8fd7e2;color:var(--ink);font:900 16px/1.45 ChairFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
@@ -57,3 +57,10 @@ body:not([data-st=title]):not([data-st=end]):not([data-st=lose]) #btn-snd{top:ca
 #loading{position:fixed;inset:0;background:#8fd7e2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:21px;gap:8px;text-align:center;padding:20px;transition:opacity .4s;z-index:20}#loading.gone{opacity:0;pointer-events:none}
 @media (max-height:620px){h1{font-size:min(11vw,64px)}#stamp{font-size:64px}}
 @media (prefers-reduced-motion:reduce){#timer.hot{animation:none}}
+#asks{display:inline-block;margin-top:5px;background:var(--cream);border-radius:9px;padding:0 9px;font-size:13px;line-height:22px}#asks:empty{display:none}#asks i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#d3c4b4;margin-left:4px}#asks i.on{background:#2f9e6b}
+#plus.bad{color:#d81f1f}
+#dodge{position:fixed;inset:0;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .15s;z-index:5}#dodge.on{visibility:visible;opacity:1}
+#dodge .q{position:absolute;left:14px;right:14px;top:calc(var(--t) + 128px);margin:auto;max-width:420px;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:9px 12px 17px;font-size:20px;text-align:center;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+#dodge .q i{font-style:normal;background:var(--pink);color:#fff;border-radius:9px;padding:1px 9px;margin-right:9px;font-size:15px}#dodge .q em{position:absolute;left:0;right:0;bottom:0;height:9px;background:var(--red);transform-origin:0 0}
+.dg{position:absolute;min-height:58px;padding:8px 17px;font-size:21px;white-space:nowrap;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);transform:translate(-50%,-50%) rotate(var(--r));animation:dg .32s cubic-bezier(.2,1.9,.4,1) backwards;pointer-events:none;touch-action:none}#dodge.on .dg{pointer-events:auto}
+@keyframes dg{from{transform:translate(-50%,-50%) scale(0)}}.dg.hit{animation:dgh .3s both;pointer-events:none!important;background:var(--gold)}@keyframes dgh{30%{transform:translate(-50%,-50%) scale(1.25) rotate(var(--r))}to{transform:translate(-50%,60vh) rotate(70deg);opacity:0}}
