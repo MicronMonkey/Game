@@ -44,6 +44,14 @@
     swat() { tone(700, 180, .09, { type: 'square', v: .09 }); noise(.07, 2600, 700, { v: .3 }); },
     ding() { [79, 84, 91].forEach((n, i) => tone(N(n), N(n), .3, { v: .22, dl: i * .07 })); },
     buzz() { tone(150, 120, .16, { type: 'sawtooth', v: .13 }); tone(150, 105, .24, { type: 'sawtooth', v: .13, dl: .18 }); },
+    blast() { noise(.7, 200, 5200, { v: .45, q: .6 }); tone(90, 40, .5, { v: .6 }); tone(300, 2400, .8, { type: 'triangle', v: .2 }); },
+    ting() { for (const n of [96, 103]) tone(N(n), N(n), .9, { v: .2, dl: .1 }); },
+    rain() { for (let i = 0; i < 9; i++) noise(1.1, 5200, 4200, { v: .09, dl: i * .8, a: .3, q: .4 }); tone(70, 40, .9, { v: .4, dl: .2 }); },
+    off() { tone(420, 60, .5, { type: 'sawtooth', v: .16 }); noise(.05, 3000, 900, { v: .3 }); },
+    bell() { for (let i = 0; i < 8; i++) tone(i % 2 ? 1568 : 1319, i % 2 ? 1568 : 1319, .1, { type: 'square', v: .05, dl: i * .09 }); },
+    mail() { [88, 83, 88].forEach((n, i) => tone(N(n), N(n), .13, { type: 'triangle', v: .22, dl: i * .1 })); noise(.2, 3000, 800, { v: .2 }); },
+    beep() { [81, 81, 88].forEach((n, i) => tone(N(n), N(n), .08, { type: 'square', v: .06, dl: i * .11 })); },
+    drum() { tone(160, 50, .3, { v: .6 }); noise(.1, 900, 200, { v: .25, type: 'lowpass' }); tone(200, 70, .2, { v: .4, dl: .2 }); },
     tick() { tone(1100, 1100, .04, { type: 'square', v: .05 }); },
     lose() { [64, 63, 62, 61].forEach((n, i) => tone(N(n - 7), N(n - 7.4), i === 3 ? .8 : .26, { type: 'sawtooth', v: .12, dl: i * .28 })); },
     win() { [60, 64, 67, 72, 67, 72, 76].forEach((n, i) => { for (const u of [0, 7]) tone(N(n + u), N(n + u), i === 6 ? 1 : .2, { type: 'triangle', v: .17, dl: i * .13 }); }); for (let i = 0; i < 12; i++) noise(.15, 1200 + i * 100, 700, { v: .1, dl: .8 + i * .09 }); }
@@ -68,7 +76,7 @@
     }
   }
   window.Sound = {
-    init, play(n) { if (ac && !muted && SFX[n]) SFX[n](); }, talk(p, n) { if (!muted) talk(p, n); },
+    init, combo(n) { if (ac && !muted) { const q = [0, 2, 4, 7, 9][n % 5] + 12 * (n / 5 | 0); tone(N(72 + q), N(72 + q), .16, { type: 'triangle', v: .3 }); tone(N(84 + q), N(84 + q), .1, { v: .12 }); } }, play(n) { if (ac && !muted && SFX[n]) SFX[n](); }, talk(p, n) { if (!muted) talk(p, n); },
     start() { init(); if (!timer) timer = setInterval(sched, 60); }, stop() { clearInterval(timer); timer = null; }, fast(v) { fast = v; },
     duck(v) { if (music) music.gain.setTargetAtTime(v ? .08 : .3, ac.currentTime, .08); },
     get muted() { return muted; }, toggle() { muted = !muted; if (master) master.gain.value = muted ? 0 : .8; try { localStorage.setItem('findChairman.mute', muted ? '1' : '0'); } catch (e) {} return muted; },
