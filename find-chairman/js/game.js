@@ -210,7 +210,7 @@
     if (endId === 'cat') { kitty.visible = true; kitty.position.set(.95, .05 + (t < .5 ? Math.sin(t * 6.3) * .8 : 0), 5.15); kitty.rotation.y = -.5 + Math.sin(t * 3) * .15; kitty.scale.setScalar(1.55); if (t > 1.5 && !kitty.said) { kitty.said = 1; Sound.play('meow'); } g.rotation.y = .75; b.rotation.x = .3 * clamp((t - 1.6) * 2, 0, 1); }
   }
   function endCard(ok) {
-    clearBubs(); $('#end').classList.toggle('lost', !ok); $('#e-title').textContent = ok ? ENDS[endId][0] : '午休結束！'; $('#e-sub').textContent = ok ? ENDS[endId][1] : '他又說「會後再說明」'; $('#e-time').textContent = ok ? result.t.toFixed(1) + ' 秒' : `抓到 ${round}／6 次`; $('#e-info').innerHTML = `<span>${ok ? result.rank : '他的招數你都知道了'}</span><span>問倒 ${solved}／5 題</span><span>最高 ${maxCombo} 連擊</span>` + (ok ? `<span>${result.rec ? '本場景新紀錄！' : '最佳 ' + Store.best[stage.id] + ' 秒'}</span>` : ''); $('#e-new').textContent = fresh.length ? `新收集：${fresh.slice(0, 2).map(t => t.length > 11 ? t.slice(0, 10) + '…' : t).join('、')}${fresh.length > 2 ? ` 等 ${fresh.length} 個` : ''}` : ''; $('#btn-share').style.display = ok ? '' : 'none'; show('#hud', false); show('#end', true); if (ok) cert();
+    clearBubs(); $('#end').classList.toggle('lost', !ok); $('#e-title').textContent = ok ? ENDS[endId][0] : '午休結束！'; $('#e-sub').textContent = ok ? ENDS[endId][1] : '他又說「會後再說明」'; $('#e-time').textContent = ok ? result.t.toFixed(1) + ' 秒' : `抓到 ${round}／6 次`; $('#e-info').innerHTML = `<span>${ok ? result.rank : '他的招數你都知道了'}</span><span>問倒 ${solved}／5 題</span><span>最高 ${maxCombo} 連擊</span>` + (ok ? `<span>${result.rec ? '本場景新紀錄！' : '最佳 ' + Store.best[stage.id] + ' 秒'}</span>` : ''); $('#e-new').textContent = fresh.length ? `新收集：${fresh.slice(0, 2).map(t => t.length > 11 ? t.slice(0, 10) + '…' : t).join('、')}${fresh.length > 2 ? ` 等 ${fresh.length} 個` : ''}` : ''; $('#btn-share').style.display = ok ? '' : 'none'; signReset(ok); show('#hud', false); show('#end', true); if (ok) cert();
   }
   const cc = document.createElement('canvas'); let certBlob = null;
   function cert() {
@@ -413,6 +413,30 @@
   const pickUI = () => { $('#stage-n').textContent = stage.name; const b = Store.best[stage.id]; $('#stage-b').textContent = b ? `最佳 ${b} 秒` : `${STAGES.indexOf(stage) + 1}／${STAGES.length}　還沒通關`; };
   function turn(d) { Sound.init(); Sound.play('pop'); const n = (STAGES.indexOf(stage) + d + STAGES.length) % STAGES.length; $('#wipe').classList.add('on'); setTimeout(() => { loadStage(n); if (st === 'title') toTitle(); pickUI(); requestAnimationFrame(() => $('#wipe').classList.remove('on')); }, TEST ? 0 : 200); }
   $('#st-l').onclick = () => turn(-1); $('#st-r').onclick = () => turn(1); $('#btn-home').onclick = () => { clearBubs(); toTitle(); pickUI(); };
+
+  /* ---------- 排行榜 ---------- */
+  let rkStage = 'plaza', rkReq = 0;
+  const SHORT = { plaza: '中庭', clean: '無塵室', canteen: '餐廳', parking: '停車場', party: '尾牙' };
+  function drawBoard(d) {
+    const g = $('#rk-list'); g.innerHTML = ''; const row = (r, me) => { const e = document.createElement('div'); e.className = 'rk' + (me ? ' me' : '') + (r.pos < 4 ? ' t' + r.pos : ''); for (const [q, t] of [['i', r.pos], ['b', r.nick], ['span', '問倒 ' + r.solved + ' 題'], ['u', (+r.seconds).toFixed(1) + ' 秒']]) { const n = document.createElement(q); n.textContent = t; e.appendChild(n); } g.appendChild(e); return e; };
+    if (!d.top.length) return note('還沒有人登錄，快去搶第一名！'); let mine = null; d.top.forEach(r => { const e = row(r, r.me); if (r.me) mine = e; }); if (d.me && !mine) { const h = document.createElement('p'); h.textContent = '⋯'; g.appendChild(h); mine = row(d.me, true); }
+    $('#rk-foot').textContent = d.me ? `你是第 ${d.me.pos} 名，共 ${d.total} 人` : `共 ${d.total} 人登錄`; $('#rk-del').style.display = d.me ? '' : 'none'; if (mine) mine.scrollIntoView({ block: 'center' });
+  }
+  function note(t) { $('#rk-list').innerHTML = '<p></p>'; $('#rk-list p').textContent = t; $('#rk-foot').textContent = ''; $('#rk-del').style.display = 'none'; }
+  async function openBoard(id, data) {
+    rkStage = id; $('#rk-tabs').innerHTML = STAGES.map(q => `<button data-s="${q.id}" class="${q.id === id ? 'on' : ''}">${SHORT[q.id]}</button>`).join(''); show('#board', true); const req = ++rkReq; if (data) return drawBoard(data);
+    note('讀取中…'); try { const d = await Rank.top(id); if (req === rkReq) drawBoard(d); } catch (e) { if (req === rkReq) note(e.message); }
+  }
+  $('#rk-tabs').addEventListener('click', e => { const t = e.target.dataset.s; if (t) { Sound.init(); Sound.play('tap'); openBoard(t); } });
+  document.querySelectorAll('.btn-rank').forEach(b => { b.onclick = () => openBoard(stage.id); }); $('#rk-close').onclick = () => show('#board', false);
+  let delArm = 0; $('#rk-del').onclick = async () => { const b = $('#rk-del'); if (Date.now() - delArm > 4000) { delArm = Date.now(); b.textContent = '確定刪除所有場景？再按一次'; setTimeout(() => { b.textContent = '刪除我的紀錄'; }, 4000); return; } delArm = 0; b.textContent = '刪除我的紀錄'; try { await Rank.remove(); $('#nick').value = ''; openBoard(rkStage); } catch (e) { note(e.message); } };
+  const signMsg = (t, bad) => { const e = $('#sign-msg'); e.textContent = t; e.classList.toggle('bad', !!bad); };
+  function signReset(ok) { $('#sign').style.display = ok ? '' : 'none'; $('#sign').classList.remove('done'); $('#nick').value = Rank.nick; $('#btn-sign').disabled = false; $('#btn-sign').textContent = '登錄'; signMsg(`登錄「${stage.name}」排行，請用暱稱，不要用真名`); }
+  async function sign(e) {
+    e.preventDefault(); if ($('#sign').classList.contains('done')) return openBoard(stage.id); const n = $('#nick').value.trim(), b = $('#btn-sign'), id = stage.id; if (!n) { signMsg('先取一個暱稱', 1); $('#nick').focus(); return; } $('#nick').blur(); b.disabled = true; b.textContent = '…'; signMsg('登錄中…');
+    try { const d = await Rank.submit(id, n, { t: result.t, solved, combo: maxCombo }); $('#sign').classList.add('done'); b.disabled = false; b.textContent = '看排行'; signMsg(`登錄成功！目前第 ${d.me ? d.me.pos : '—'} 名`); Sound.play('ding'); setTimeout(() => { if (st === 'end' && stage.id === id) openBoard(id, d); }, 500); } catch (x) { b.disabled = false; b.textContent = '登錄'; signMsg(x.message, 1); Sound.play('buzz'); }
+  }
+  $('#sign').addEventListener('submit', sign);
 
   /* ---------- 開場教學：先示範一次，再換玩家試一次 ---------- */
   let tutRun = 0;

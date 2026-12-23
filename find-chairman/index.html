@@ -7,17 +7,17 @@
 <meta name="description" content="午休 90 秒，把躲起來的理事長找出來。3D 找人小遊戲，手機直接玩。">
 <meta property="og:title" content="理事長去哪了？">
 <meta property="og:description" content="午休 90 秒，他躲 6 次，你抓得到幾次？">
-<meta property="og:image" content="https://micronmonkey.github.io/Game/find-chairman/og.jpg?v=6">
+<meta property="og:image" content="https://micronmonkey.github.io/Game/find-chairman/og.jpg?v=7">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <title>理事長去哪了？</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body data-st="title">
 <canvas id="c" aria-label="3D 遊戲畫面"></canvas>
 <div id="bubbles" aria-live="polite"></div>
 
 <section id="title" class="layer on">
-  <div class="tl"><button class="btn-book">圖鑑</button><button id="btn-how">教學</button></div>
+  <div class="tl"><button class="btn-book">圖鑑</button><button id="btn-how">教學</button><button class="btn-rank">排行</button></div>
   <h1><span>理事長</span><span class="big">去哪了<em>？</em></span></h1>
   <div class="foot">
     <p>只有 90 秒，他會躲 6 次</p>
@@ -43,12 +43,14 @@
     <img class="face" alt="">
     <h2 id="e-title"></h2><p id="e-sub"></p>
     <div id="e-time"></div><div id="e-info"></div><p id="e-new"></p>
+    <form id="sign" autocomplete="off"><div><input id="nick" type="text" maxlength="10" placeholder="你的暱稱" aria-label="排行榜暱稱" enterkeyhint="done"><button id="btn-sign">登錄</button></div><p id="sign-msg" aria-live="polite"></p></form>
     <button id="btn-again" class="btn">再抓一次</button>
     <div class="row"><button id="btn-share" class="btn alt">分享</button><button class="btn alt btn-book">圖鑑</button><button id="btn-home" class="btn alt">換場景</button></div>
   </div>
 </section>
 <section id="pause" class="layer"><div class="card"><h2>暫停</h2><p>他趁機喘口氣</p><button id="btn-resume" class="btn">繼續找</button></div></section>
 <section id="book" class="layer"><div class="card"><button id="btn-close" class="ico" aria-label="關閉圖鑑"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>圖鑑</h2><div id="tabs"></div><div id="grid"></div></div></section>
+<section id="board" class="layer"><div class="card"><button id="rk-close" class="ico" aria-label="關閉排行榜"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>排行榜</h2><div id="rk-tabs"></div><div id="rk-list"></div><p id="rk-foot"></p><button id="rk-del">刪除我的紀錄</button></div></section>
 <section id="tut" class="layer">
   <div class="tut-top"><i id="tut-n"></i><h2 id="tut-h"></h2><p id="tut-s"></p><b id="tut-mode"></b></div>
   <img class="face" id="tut-face" alt="">
@@ -58,9 +60,9 @@
 <div id="wipe"></div>
 <button id="btn-snd" class="ico" aria-label="關閉聲音"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
 <div id="loading"><b>正在找他的皮鞋…</b></div>
-<script src="lib/three.js"></script><script src="js/data.js?v=6"></script><script src="js/models.js?v=6"></script><script src="js/world.js?v=6"></script><script src="js/audio.js?v=6"></script>
+<script src="lib/three.js"></script><script src="js/data.js?v=7"></script><script src="js/models.js?v=7"></script><script src="js/world.js?v=7"></script><script src="js/audio.js?v=7"></script><script src="js/rank.js?v=7"></script>
 <script>
-(function(){var go=function(){var s=document.createElement('script');s.src='js/game.js?v=6';document.body.appendChild(s)};
+(function(){var go=function(){var s=document.createElement('script');s.src='js/game.js?v=7';document.body.appendChild(s)};
 var f=document.fonts&&document.fonts.load?document.fonts.load('900 40px ChairFont','理事長'):Promise.resolve();
 Promise.race([f,new Promise(function(r){setTimeout(r,2500)})]).then(go,go)})();
 </script>
