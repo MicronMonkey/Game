@@ -246,12 +246,14 @@
   // 會議通知：他丟出來擋畫面，要用手指滑掉
   function invite() {
     const box = $('#invites'), n = round > 3 ? 3 : 2, L = INVITES.slice().sort(() => Math.random() - .5); Sound.play('mail');
-    for (let i = 0; i < n; i++) {
-      const c = document.createElement('div'); c.className = 'inv'; c.innerHTML = '<i>會議通知</i><b></b><span></span><u>用手指滑掉 →</u>'; c.children[1].textContent = L[i][0]; c.children[2].textContent = '時間：' + L[i][1]; c.style.setProperty('--r', (i - 1) * 5 + rnd(-2, 2) + 'deg'); c.style.animationDelay = i * .12 + 's'; c.style.top = 33 + i * 3 + '%';
-      let x0 = 0, y0 = 0, on = false; const end = e => { if (!on) return; on = false; const dx = e.clientX - x0, dy = e.clientY - y0; if (Math.hypot(dx, dy) > 46) { const f = 900 / Math.hypot(dx, dy); c.style.transition = 'transform .35s ease-in,opacity .35s'; c.style.transform = `translate(calc(-50% + ${dx * f}px),${dy * f}px) rotate(${dx > 0 ? 50 : -50}deg)`; c.style.opacity = 0; c.style.pointerEvents = 'none'; Sound.play('swat'); setTimeout(() => c.remove(), 340); } else { c.style.transition = 'transform .2s'; c.style.transform = ''; } };
-      c.addEventListener('pointerdown', e => { e.preventDefault(); on = true; x0 = e.clientX; y0 = e.clientY; c.style.animation = 'none'; c.style.transition = 'none'; try { c.setPointerCapture(e.pointerId); } catch (_) {} });
-      c.addEventListener('pointermove', e => { if (on) c.style.transform = `translate(calc(-50% + ${e.clientX - x0}px),${e.clientY - y0}px) rotate(${(e.clientX - x0) * .06}deg)`; }); c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end); box.appendChild(c);
-    }
+    for (let i = 0; i < n; i++) { const c = inviteCard(L[i]); c.style.setProperty('--r', (i - 1) * 5 + rnd(-2, 2) + 'deg'); c.style.animationDelay = i * .12 + 's'; c.style.top = 33 + i * 3 + '%'; box.appendChild(c); }
+  }
+  function fling(c, dx, dy) { const f = 900 / Math.hypot(dx, dy); c.style.transition = 'transform .35s ease-in,opacity .35s'; c.style.transform = `translate(calc(-50% + ${dx * f}px),${dy * f}px) rotate(${dx > 0 ? 50 : -50}deg)`; c.style.opacity = 0; c.style.pointerEvents = 'none'; Sound.play('swat'); setTimeout(() => c.remove(), 340); }
+  function inviteCard(L, gone) {
+    const c = document.createElement('div'); c.className = 'inv'; c.innerHTML = '<i>會議通知</i><b></b><span></span><u>用手指滑掉 →</u>'; c.children[1].textContent = L[0]; c.children[2].textContent = '時間：' + L[1];
+    let x0 = 0, y0 = 0, on = false; const end = e => { if (!on) return; on = false; const dx = e.clientX - x0, dy = e.clientY - y0; if (Math.hypot(dx, dy) > 46) { fling(c, dx, dy); if (gone) gone(); } else { c.style.transition = 'transform .2s'; c.style.transform = ''; } };
+    c.addEventListener('pointerdown', e => { e.preventDefault(); on = true; x0 = e.clientX; y0 = e.clientY; c.style.animation = 'none'; c.style.transition = 'none'; try { c.setPointerCapture(e.pointerId); } catch (_) {} });
+    c.addEventListener('pointermove', e => { if (on) c.style.transform = `translate(calc(-50% + ${e.clientX - x0}px),${e.clientY - y0}px) rotate(${(e.clientX - x0) * .06}deg)`; }); c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end); return c;
   }
 
   /* ---------- 點擊 ---------- */
@@ -410,10 +412,35 @@
   function turn(d) { Sound.init(); Sound.play('pop'); const n = (STAGES.indexOf(stage) + d + STAGES.length) % STAGES.length; $('#wipe').classList.add('on'); setTimeout(() => { loadStage(n); if (st === 'title') toTitle(); pickUI(); requestAnimationFrame(() => $('#wipe').classList.remove('on')); }, TEST ? 0 : 200); }
   $('#st-l').onclick = () => turn(-1); $('#st-r').onclick = () => turn(1); $('#btn-home').onclick = () => { clearBubs(); toTitle(); pickUI(); };
 
+  /* ---------- 開場教學：先示範一次，再換玩家試一次 ---------- */
+  let tutRun = 0;
+  function tutorial(after) {
+    const run = ++tutRun, area = $('#tut-area'), hand = $('#tut .hand'), alive = () => run === tutRun, wait = ms => new Promise((r, no) => setTimeout(() => alive() ? r() : no('stop'), ms));
+    const head = (n, a, b) => { $('#tut-n').textContent = n + '／2'; $('#tut-h').textContent = a; $('#tut-s').textContent = b; };
+    const mode = you => { const e = $('#tut-mode'); e.textContent = you ? '換你試試！' : '看示範'; e.classList.toggle('you', you); }, clear = () => { area.innerHTML = ''; hand.classList.remove('on', 'press'); };
+    const at = (x, y, ms) => { hand.style.transition = `left ${ms}ms ease-in-out,top ${ms}ms ease-in-out,opacity .2s`; hand.style.left = x + 'px'; hand.style.top = y + 'px'; };
+    const say3 = [['會後再說明', 27, 26], ['這題很好', 74, 48], ['我在開會', 32, 74]];
+    const bubs3 = cb => say3.map(([t, x, y], i) => { const b = document.createElement('button'); b.className = 'dg'; b.textContent = t; b.appendChild(document.createElement('s')); b.style.left = x + '%'; b.style.top = y + '%'; b.style.setProperty('--r', [-5, 4, -3][i] + 'deg'); b.style.animationDelay = i * .1 + 's'; if (cb) b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.dead) return; b.dead = 1; pop(b, i + 1); cb(); }); else b.style.pointerEvents = 'none'; area.appendChild(b); return b; });
+    const pop = (b, n) => { b.classList.add('hit'); Sound.play('swat'); Sound.combo(n); $('#tut-face').classList.remove('ouch'); void $('#tut-face').offsetWidth; $('#tut-face').classList.add('ouch'); };
+    const done = () => { if (!alive()) return; tutRun++; clear(); Store.tut = 1; save(); show('#tut', false); if (after) after(); };
+    $('#tut-skip').onclick = done; clear(); show('#tut', true);
+    (async () => {
+      head(1, '他的藉口，點破它！', '抓到他之後，看到有 ✕ 的句子就點'); mode(false); $('#tut-face').style.display = ''; at(W * .5, 260, 0); await wait(300);
+      const B = bubs3(); await wait(500); hand.classList.add('on');
+      for (let i = 0; i < 3; i++) { at(B[i].offsetLeft - 8, B[i].offsetTop + 4, 420); await wait(480); hand.classList.add('press'); await wait(110); pop(B[i], i + 1); await wait(130); hand.classList.remove('press'); }
+      await wait(450); clear(); mode(true); let left = 3; await new Promise(r => bubs3(() => { if (--left <= 0) r(); })); if (!alive()) return; $('#tut-mode').textContent = '漂亮！'; Sound.play('ding'); await wait(750);
+      clear(); head(2, '會議通知，滑掉它！', '他會丟通知擋住畫面，用手指往旁邊甩'); mode(false); $('#tut-face').style.display = 'none'; Sound.play('mail');
+      const c = inviteCard(INVITES[0]); c.style.top = '8%'; c.style.setProperty('--r', '-3deg'); c.style.pointerEvents = 'none'; area.appendChild(c); at(area.offsetWidth * .3, 190, 0); await wait(700); hand.classList.add('on'); await wait(350); hand.classList.add('press'); await wait(200);
+      c.style.animation = 'none'; c.style.transition = 'transform .45s ease-in-out'; void c.offsetWidth; c.style.transform = 'translate(calc(-50% + 110px),6px) rotate(8deg)'; at(area.offsetWidth * .3 + 110, 196, 450); await wait(430); fling(c, 120, 10); at(area.offsetWidth * .3 + 190, 200, 200); await wait(220); hand.classList.remove('press', 'on'); await wait(600);
+      clear(); mode(true); Sound.play('mail'); await new Promise(r => { const d = inviteCard(INVITES[4], r); d.style.top = '8%'; d.style.setProperty('--r', '3deg'); area.appendChild(d); }); if (!alive()) return; $('#tut-mode').textContent = '學會了！開始找人'; Sound.play('ding'); await wait(850); done();
+    })().catch(() => {});
+  }
+  $('#btn-how').onclick = () => { Sound.start(); tutorial(); };
+
   /* ---------- 開場 ---------- */
   let paused = false; const pause = v => { if (v && st !== 'play' && st !== 'catch' && st !== 'jump') return; paused = v; show('#pause', v); v ? Sound.pause() : Sound.resume(); };
   const sb = $('#btn-snd'), sndIcon = () => { sb.classList.toggle('off', Sound.muted); sb.setAttribute('aria-label', Sound.muted ? '開啟聲音' : '關閉聲音'); }; sndIcon();
-  sb.onclick = () => { Sound.toggle(); sndIcon(); }; $('#btn-start').onclick = begin; $('#btn-again').onclick = begin; $('#btn-share').onclick = share; $('#btn-pause').onclick = () => pause(true); $('#btn-resume').onclick = () => pause(false);
+  sb.onclick = () => { Sound.toggle(); sndIcon(); }; $('#btn-start').onclick = () => { Sound.start(); if (Store.tut) begin(); else tutorial(begin); }; $('#btn-again').onclick = begin; $('#btn-share').onclick = share; $('#btn-pause').onclick = () => pause(true); $('#btn-resume').onclick = () => pause(false);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); Sound.pause(); } else if (!paused) Sound.resume(); });
   addEventListener('resize', resize);
   portrait(); loadStage(clamp(Store.stage | 0, 0, STAGES.length - 1)); toTitle(); pickUI(); Object.assign(cur, view, { az: -.5 }); resize();
