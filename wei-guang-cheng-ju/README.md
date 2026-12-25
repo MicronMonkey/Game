@@ -11,6 +11,8 @@
 - `assets/manifest.json` — 音檔清單與雜湊值，驗證用
 - `assets/play.js` — 說服玩法、隊友能力、道具、精簡介面。**改台詞和難度改最上面的 `TUNE`、`ABILITY`、`ITEMS`、`LEVELS`**
 - `assets/play.css` — 上面這些的樣式
+- `assets/open.js` — 開場演出與首頁背景。**改字幕、節奏、站位改最上面的 `SHOTS`、`CROWD`**
+- `og.jpg` — 分享連結時的預覽圖
 - `assets/toy.js` — 把 Blender 做的人物和餐廳接進遊戲（走路、坐下等動作仍由 `game.js` 控制）
 - `assets/models/` — Blender 匯出的模型（.glb）和烤好光影的貼圖（.webp）
 - `assets/voice-new.js` — 新配音
@@ -45,7 +47,8 @@
 1. 人物：`python blender/characters.py 輸出資料夾 [角色...]`
 2. 餐廳：`python blender/cafeteria.py 輸出資料夾 blender/img mesh`，再把 `mesh` 換成 `out`、`shell`、`props` 各跑一次（最後加取樣數，正式版用 40）
 3. 說服用的小場景：`python blender/sets.py 輸出資料夾 blender/img office|studio|plaza mesh`，再把 `mesh` 換成 `far`、`near`（取樣 24）
-4. `node blender/compress.mjs assets/models 輸出資料夾/*.glb`，貼圖直接複製
+4. 立體標題字：`python blender/title.py 輸出資料夾 NotoSansCJK-Black.ttc`
+5. `node blender/compress.mjs assets/models 輸出資料夾/*.glb`，貼圖直接複製
 
 ## 已知限制
 

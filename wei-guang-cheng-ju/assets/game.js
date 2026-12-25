@@ -1672,7 +1672,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 				if (humAudio.paused && !document.hidden) playEl(humAudio, "hum");
 				// ease ducking (dialogue/voice) and story-beat dips
 				const inDialogue = voiceSpeakingId || !document.getElementById("dialogue")?.classList.contains("hidden");
-				musicDuck += ((window.WGPlay?.active ? 0 : inDialogue ? .3 : 1) - musicDuck) * .18;
+				musicDuck += ((window.WGPlay?.active || window.WGOpen?.active ? 0 : inDialogue ? .3 : 1) - musicDuck) * .18;
 				ambDuck += ((inDialogue ? .12 : 1) - ambDuck) * .18;
 				if (Date.now() > musicBeatUntil) musicBeat += (1 - musicBeat) * .06;
 				if (musicFade) {
@@ -11713,7 +11713,7 @@ ${L.saved ? `<button data-app="action">✅ 回任務清單看下一步</button><
 	const BTN_ICONS = [["關閉", "✕ "], ["繼續", "▶ "], ["重玩", "🔁 "], ["回標題", "🏠 "], ["自由探索", "🚶 "], ["傳送", "✦ "], ["送出", "📨 "], ["檢舉", "🚩 "], ["導航", "🧭 "], ["詳情", "🔍 "], ["確定", "✓ "], ["取消", "✕ "], ["簽", "✍️ "], ["捐", "💛 "], ["休息", "😴 "], ["開始", "▶ "], ["跳過", "⏩ "], ["知道了", "✓ "], ["查看", "👀 "], ["領取", "🎁 "], ["購買", "🛒 "], ["吃", "🍽️ "]];
 	function decorateButtons(root) {
 		(root || document).querySelectorAll("button").forEach((b) => {
-			if (b.closest("#dialogue-choices, #pz, #wg-hud, #btn-trial") || b.dataset.icoDone) return;
+			if (b.closest("#dialogue-choices, #pz, #wg-hud, #title-screen") || b.dataset.icoDone) return;
 			const t = b.textContent.trim();
 			if (!t || /^[\p{Extended_Pictographic}✕✓✦▶‹›]/u.test(t)) { b.dataset.icoDone = "1"; return; }
 			const hit = BTN_ICONS.find(([k]) => t.startsWith(k) || t.includes(k));
@@ -12489,14 +12489,15 @@ ${chapterSelectHtml()}
 		$("#nav-hint").classList.add("hidden");
 		$("#objective-banner")?.classList.add("hidden");
 		$("#title-screen").classList.remove("hidden");
+		window.WGOpen?.title();
 		$("#how-panel").classList.add("hidden");
 		const a = loadSave("A");
 		const c = loadSave("C");
-		$("#continue-a").textContent = a ? a.completed ? "✓ 已走完 · 自由探索" : `▶ 繼續 ${QUESTS.A[a.questIdx].title}` : "▶ 開始";
-		$("#continue-c").textContent = c ? c.completed ? "✓ 已走完 · 自由探索" : `▶ 繼續 ${QUESTS.C[c.questIdx].title}` : "▶ 開始";
+		$("#continue-a").textContent = a ? a.completed ? "自由探索" : `繼續：${QUESTS.A[a.questIdx].title}` : "從頭開始";
+		$("#continue-c").textContent = c ? c.completed ? "自由探索" : `繼續：${QUESTS.C[c.questIdx].title}` : "從頭開始";
 		syncSoundButtons();
 		const te = $("#title-endings");
-		if (te) te.textContent = endingsHtml(); const ra=$("#route-a-img"),rc=$("#route-c-img"); if(ra&&!ra.src)ra.src=sceneArt("routeA"); if(rc&&!rc.src)rc.src=sceneArt("routeC");
+		if (te) te.textContent = endingsHtml(); const ra=$("#route-a-img"),rc=$("#route-c-img"); if(!window.WGOpen){if(ra&&!ra.src)ra.src=sceneArt("routeA"); if(rc&&!rc.src)rc.src=sceneArt("routeC");}
 	}
 	function playOpening(done) {
 		const finish = () => {
@@ -12533,6 +12534,7 @@ ${chapterSelectHtml()}
 		openingTimer = window.setTimeout(next, settings.reduceMotion ? 700 : 1500);
 	}
 	function startRoute(route, forceFresh = false) {
+		window.WGOpen?.stop();
 		ensureEnhanced();
 		state = !forceFresh && loadSave(route) || freshState(route);
 		playing = true;
@@ -12575,7 +12577,7 @@ ${chapterSelectHtml()}
 	}
 	function syncSoundButtons() {
 		const sb = $("#btn-sound"); if (sb) { sb.classList.toggle("muted", !settings.sound); const u = sb.querySelector("use"); if (u) u.setAttribute("href", settings.sound ? "#ico-sound" : "#ico-mute"); const l = sb.querySelector(".ui-lbl"); if (l) l.textContent = settings.sound ? "聲音" : "靜音"; }
-		$("#btn-title-sound").textContent = "🔊 聲音";
+		$("#btn-title-sound").textContent = settings.sound ? "聲音" : "聲音：關";
 	}
 	function toggleSound() {
 		settings.sound = !settings.sound;
@@ -12922,6 +12924,7 @@ ${chapterSelectHtml()}
 		markerRing.scale.setScalar(1 + (settings.reduceMotion ? 0 : Math.sin(t * 3) * .08));
 		window.WGToy?.update(dt, t, dayF);
 		window.WGPlay?.update(dt, t);
+		window.WGOpen?.update(dt, t);
 		motes.rotation.y = settings.reduceMotion ? 0 : t * .006;
 		if (frameCount++ % 90 === 0) renderer.shadowMap.needsUpdate = true;
 		// phone expanded over a blurred backdrop: render the world at a
@@ -12932,14 +12935,14 @@ ${chapterSelectHtml()}
 		// low-end GPUs); gameplay always full rate
 		const titleOpen = !$("#title-screen").classList.contains("hidden");
 		const struggling = frameEma > 50 && frameCount % 2 === 1;
-		if (((!phoneExpanded && !titleOpen) || frameCount % 4 === 0) && !struggling) renderer.render(scene, camera);
+		if (((!phoneExpanded && (!titleOpen || window.WGOpen?.active)) || frameCount % 4 === 0) && !struggling) renderer.render(scene, camera);
 	}
 	animate();
 	window.__sparkBooted = true;
 	window.__bootMs = Math.round(performance.now());
 	document.getElementById("fallback-note")?.remove();
 	showTitle();
-	playOpening(() => {});
+	if (window.WGOpen) window.WGOpen.boot(window.WG); else playOpening(() => {});
 	window.__game = {
 		startRoute,
 		state: () => JSON.parse(JSON.stringify(state)),

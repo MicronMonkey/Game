@@ -9,18 +9,20 @@
   let T, G, env;
   const glb = {}, toys = new Map();
   // 微光：uR 半徑內是暖色，半徑外是冷色；波前有一圈金光
-  const U = { uC: { value: null }, uR: { value: 999 }, uCool: { value: 0 }, uGlow: { value: 0 } };
+  const U = { uC: { value: null }, uR: { value: 999 }, uCool: { value: 0 }, uGlow: { value: 0 }, uNight: { value: 0 }, uN: { value: 0 }, uL: { value: [] } };   // uL：最多 12 盞手機燈（xyz＋亮度）
 
   function spark(mat) {
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWG;")
         .replace("#include <project_vertex>", "#include <project_vertex>\nvWG = (modelMatrix * vec4(transformed, 1.)).xyz;");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWG; uniform vec3 uC; uniform float uR, uCool, uGlow;")
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWG; uniform vec3 uC; uniform float uR, uCool, uGlow, uNight; uniform int uN; uniform vec4 uL[12];")
         .replace("#include <opaque_fragment>", `#include <opaque_fragment>
-          { float d = distance(vWG.xz, uC.xz), w = smoothstep(uR, uR - 1.4, d);
+          { float d = distance(vWG.xz, uC.xz), w = smoothstep(uR, uR - 1.4, d), q = 0.;
+            for (int i = 0; i < 12; i++) { if (i >= uN) break; q += uL[i].w * pow(clamp(1. - distance(vWG, uL[i].xyz) / 3.6, 0., 1.), 1.5); }
+            w = max(w, min(1., q * .95));
             vec3 c = gl_FragColor.rgb; float l = dot(c, vec3(.3, .59, .11));
-            vec3 cool = mix(vec3(l), c, .42) * vec3(.50, .60, .86);
+            vec3 cool = mix(vec3(l), c, .42) * mix(vec3(.50, .60, .86), vec3(.016, .034, .15), uNight);
             c = mix(mix(c, cool, uCool), c, w);
             c += vec3(1., .68, .26) * exp(-pow((d - uR) * 1.9, 2.)) * uGlow;
             gl_FragColor.rgb = c; }`);
@@ -34,7 +36,7 @@
 
   const loads = {};
   function load(name) {
-    return loads[name] || (loads[name] = new T.GLTFLoader().loadAsync(DIR + name + ".glb").then((g) => (glb[name] = g.scene)));
+    return loads[name] || (loads[name] = new T.GLTFLoader().loadAsync(DIR + name + ".glb").then((g) => { window.__loadTick && window.__loadTick(); return (glb[name] = g.scene); }));
   }
   const MATS = {};
   function toyMat(kind) {
@@ -154,9 +156,9 @@
   }
   const Toy = {
     sets: {}, setsReady: null, tint: (c) => { for (const k in MATS) MATS[k].color.set(c || 0xe9e4de); },
-    U, toys, room, make, load, ready: null, glb,
+    U, toys, room, make, load: (n) => load(n), ready: null, glb,
     init(g) {
-      G = g; T = g.three; U.uC.value = new T.Vector3();
+      G = g; T = g.three; U.uC.value = new T.Vector3(); for (let i = 0; i < 12; i++) U.uL.value.push(new T.Vector4());
       const pm = new T.PMREMGenerator(G.renderer); env = pm.fromScene(new T.RoomEnvironment(), .04).texture;
       const names = [...new Set(Object.values(CAST))];
       Toy.ready = Promise.all(names.map(load)).then(() => { Object.keys(CAST).forEach(dress); });

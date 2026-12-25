@@ -155,6 +155,8 @@
     peek: { aL: [.45, .15], aR: [.45, -.15], f: -.35, h: [.08, 0, 0], t: .30 },
     asleep: { aL: [-1.25, .42], aR: [-1.25, -.42], f: -1.5, h: [.36, 0, .22], t: .20 },
     serve: { aL: [-1.25, -.05], aR: [-1.25, .05], f: -.55, h: [.05, 0, 0], t: .12 },
+    hold: { aL: [-.55, .10], aR: [-1.22, -.22], f: -.95, h: [.12, 0, -.06], t: .05 },
+    lamp: { aL: [-.1, .06], aR: [-2.75, .16], f: -.12, h: [-.12, 0, -.04], t: -.03 },
     point: { aL: [-.1, 0], aR: [-1.7, -.3], f: -.1, h: [0, 0, .08], t: .02 }
   };
   class Actor {
@@ -182,6 +184,7 @@
 
   /* ---------- 紙花與微光粒子 ---------- */
   const FX = {
+    owns(c) { return c === this.m || this.s.some((q) => q.s === c); },
     n: 170, p: [], i: 0,
     init() {
       this.m = new T.InstancedMesh(new T.PlaneGeometry(1, 1.5), new T.MeshBasicMaterial({ side: T.DoubleSide, toneMapped: false }), this.n); this.m.frustumCulled = false; this.m.visible = false; G.scene.add(this.m);
@@ -508,7 +511,7 @@
   /* ---- 選人（從首頁的小遊戲進來） ---- */
   const keepTrial = () => { try { localStorage.setItem("wg-persuade", JSON.stringify(played)); } catch (e) {} };
   function picker() {
-    root.classList.add("on"); document.body.classList.add("pz-on"); Snd.stop(); $(".pz-top").style.display = "none";
+    root.classList.add("on"); document.body.classList.add("pz-on"); window.WGOpen?.title(); $(".pz-top").style.display = "none";
     card(`<h3>說服同事</h3><p>每說服一位，就多一個隊友能力。</p><div class="pk">${ORDER.map((k) => `<button data-k="${k}" class="${played[k] ? "on" : ""}">${face(k)}<b>${LEVELS[k].name}</b><span>${ABILITY[k].n}</span>${played[k] ? `<i>${played[k]}</i>` : ""}</button>`).join("")}</div>`, [["回標題", quit]], "pick");
     root.querySelectorAll(".pk button").forEach((b) => { b.onclick = () => { $(".pz-card").classList.remove("on"); if (!start(b.dataset.k)) { picker(); } }; });
   }
@@ -519,7 +522,7 @@
   }
   function quit() {
     const id = S && S.id, tr = G.trial; clean(); Snd.stop(); $(".pz-card").className = "pz-card"; root.classList.remove("on"); document.body.classList.remove("pz-on"); G.modalOpen = false; S0 = null;
-    if (tr) return G.leaveTrial(); if (!id) return; const a = G.NPC_APPROACH[id]; G.player.pos.set(a[0], 0, a[1]); G.camReset(); G.refreshHud();
+    if (tr) { window.WGOpen?.stop(true); return G.leaveTrial(); } if (!id) return; const a = G.NPC_APPROACH[id]; G.player.pos.set(a[0], 0, a[1]); G.camReset(); G.refreshHud();
   }
   const LIVE = ["listen", "answer", "whisper", "form", "sort", "serve", "quiet", "walk"];
   function useItem(k) {
@@ -531,7 +534,7 @@
 
   /* ---- 每一格 ---- */
   function update(dt, t) {
-    if (!G) return; FX.update(dt, t); Hud.tick(dt); if (!S) return; S.t += dt; Snd.tick();
+    if (!G) return; if (!window.WGOpen?.active) FX.update(dt, t); Hud.tick(dt); if (!S) return; S.t += dt; Snd.tick();
     const U = window.WGToy.U, x = S.L.seat[0], z = S.L.seat[1] + S.oz; cam(S.ck); if (S.sky) G.scene.background = S.sky; U.uC.value.set(x, 0, z + .4); U.uCool.value += ((S.ph === "win" || S.ph === "fin" ? .85 : .8) - U.uCool.value) * Math.min(1, dt * 2.5);
     S.R += (S.Rto - S.R) * (1 - Math.exp(-dt * (S.ph === "win" ? 1.5 : 3))); U.uR.value = S.R; U.uGlow.value += ((S.ph === "win" || S.ph === "fin" ? 0 : .22) - U.uGlow.value) * Math.min(1, dt * 1.3);
     S.solo();
@@ -565,9 +568,9 @@
     shoot() {
       const R = G.renderer, sz = R.getSize(new T.Vector2()), pr = R.getPixelRatio(), sh = R.shadowMap.enabled; R.shadowMap.enabled = false; R.setPixelRatio(1); R.setSize(176, 176, false);
       const c = new T.PerspectiveCamera(24, 1, .1, 20), U = window.WGToy.U, r0 = U.uR.value; U.uR.value = 999;
-      for (const [k, col] of [["hero", "#ffd76a"], ["an", "#ffc2cc"], ["hao", "#a9dff0"], ["mei", "#ffe08a"], ["lin", "#d8c9ff"], ["zhe", "#bfe8cf"], ["wu", "#ffd2a8"]]) {
+      for (const [k, col] of [["hero", "#ffd76a"], ["heroN", "#33478f"], ["an", "#ffc2cc"], ["hao", "#a9dff0"], ["mei", "#ffe08a"], ["lin", "#d8c9ff"], ["zhe", "#bfe8cf"], ["wu", "#ffd2a8"]]) {
         const s = new T.Scene(); s.background = new T.Color(col); s.add(new T.HemisphereLight("#ffffff", "#ffcf9a", 2.2)); const l = new T.DirectionalLight("#fff0d2", 2.2); l.position.set(2, 3, 4); s.add(l);
-        const y = window.WGToy.make(k); y.root.rotation.y = -.2; y.setFace("glad"); s.add(y.root); c.position.set(0, 1.5, 3.1); c.lookAt(0, 1.4, 0); R.render(s, c); Face.url[k] = R.domElement.toDataURL("image/jpeg", .85);
+        const y = window.WGToy.make(k === "heroN" ? "hero" : k); if (k === "heroN") { s.children.forEach((o) => { if (o.isLight) o.intensity *= .62; }); } y.root.rotation.y = -.2; y.setFace("glad"); s.add(y.root); c.position.set(0, 1.5, 3.1); c.lookAt(0, 1.4, 0); R.render(s, c); Face.url[k] = R.domElement.toDataURL("image/jpeg", .85);
       }
       U.uR.value = r0; R.shadowMap.enabled = sh; R.setPixelRatio(pr); R.setSize(sz.x, sz.y);
     }
@@ -600,14 +603,15 @@
   };
 
   window.WGPlay = {
-    get active() { return !!S; }, start, update, LEVELS, ABILITY, ORDER, picker, now: clockNow, ITEMS, TUNE, get S() { return S; }, quit,
+    get active() { return !!S; }, start, update, LEVELS, ABILITY, ORDER, picker, now: clockNow, Snd, FX, Actor, get Face() { return Face; }, ITEMS, TUNE, get S() { return S; }, quit,
     init(g) {
       G = g; T = g.three; root = document.createElement("div"); root.id = "pz"; root.innerHTML = HTML; document.getElementById("app").append(root); FX.init(); Hud.build();
       $(".pz-items").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) useItem(b.dataset.i); }); $(".pz-x").onclick = quit;
       const b = document.getElementById("btn-trial"); if (!window.WGToy) return;
       window.WGToy.ready.then(() => window.WGToy.roomReady).then(() => window.WGToy.setsReady).then(() => { Face.shoot(); if (b) { b.disabled = false; b.querySelector("em").textContent = "開始"; } }).catch(() => { if (b) b.querySelector("em").textContent = "模型載入失敗，請重新整理"; });
       try { played = JSON.parse(localStorage.getItem("wg-persuade") || "{}"); } catch (e) {}
-      if (b) b.onclick = () => { S0 = null; G.enterTrial(); picker(); };
+      const mg = document.getElementById("mini-games"), mb = document.getElementById("btn-mini"); if (mb) { const tog = (v) => { mg.classList.toggle("on", v); mb.setAttribute("aria-expanded", v); }; mb.onclick = () => tog(true); document.getElementById("btn-mini-close").onclick = () => tog(false); }
+      if (b) b.onclick = () => { S0 = null; mg && mg.classList.remove("on"); G.enterTrial(); picker(); };
     }
   };
 })();
