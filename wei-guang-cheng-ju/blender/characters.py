@@ -24,6 +24,9 @@ CAST = {
     'yun': dict(skin='#ffdcbe', hair='pony', hc='#a8603f', top='#ff9fb8', pants='#6b5a8a', shoe='#ffffff', scarf2='#ffd45c', girl=1, slim=.93),
     'chair': dict(skin='#eeb88d', hair='side', hc='#f3f1ea', top='#9fd0f2', vest='#33476b', pants='#39405c', shoe='#4a332c', fat=1.14, tie='#e8543f', brow=.05),
     'tychair': dict(skin='#c98a5c', hair='short', hc='#3a3440', top='#4f79a8', pants='#39405c', shoe='#fff6ea', glasses='#c8ccd4', collar='#ffffff', badge='#ffc93c', brow=-.08),
+    'clerk': dict(skin='#ffdcbe', hair='pony', hc='#7a4a34', top='#ffffff', apron='#3fa878', pants='#54496b', shoe='#ffffff', girl=1, slim=.95, brow=.1),
+    'auntie': dict(skin='#f3c39b', hair='curly', hc='#8f8a94', top='#ff9fb8', apron='#ffc93c', pants='#6b5647', shoe='#ffffff', girl=1, fat=1.12),
+    'reporter': dict(skin='#ffdcbe', hair='bob', hc='#5a3a2c', top='#e8543f', inner='#ffffff', pants='#39405c', shoe='#4a332c', badge='#57b6c9', girl=1, slim=.94, brow=-.05),
     'cf': dict(skin='#ffdcbe', hair='bob', hc='#6a4538', top='#7fcfae', inner='#fffaf0', pants='#54496b', shoe='#fff3df', badge='#36a37b', girl=1, glasses='#a0563c', slim=.95),
     'cm': dict(skin='#d99b6c', hair='short', hc='#4a4254', top='#f27d72', pants='#39405c', shoe='#fff6ea', badge='#3f7de0', collar='#ffffff'),
 }
@@ -258,6 +261,9 @@ def build(name, out):
     F = face(c)
     bake_ao(parts, .30, lo=.66)
     skin = join(parts)
+    d = skin.modifiers.new('d', 'DECIMATE'); d.ratio = .46; vg = [g.name for g in skin.vertex_groups]; only(skin); bpy.ops.object.modifier_apply(modifier='d')
+    for o in F.values():
+        if sum(len(p.vertices) - 2 for p in o.data.polygons) > 260: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = .5; only(o); bpy.ops.object.modifier_apply(modifier='d')
     skin.name = 'body'
     # 骨架
     ad = bpy.data.armatures.new('rig')

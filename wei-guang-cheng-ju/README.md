@@ -13,6 +13,7 @@
 - `assets/play.css` — 上面這些的樣式
 - `assets/open.js` — 開場演出與首頁背景。**改字幕、節奏、站位改最上面的 `SHOTS`、`CROWD`**
 - `og.jpg` — 分享連結時的預覽圖
+- `assets/world.js` — 探索世界與 24 盞小燈。**改燈的位置、台詞、獎勵改最上面的 `LAMPS`**
 - `assets/toy.js` — 把 Blender 做的人物和餐廳接進遊戲（走路、坐下等動作仍由 `game.js` 控制）
 - `assets/models/` — Blender 匯出的模型（.glb）和烤好光影的貼圖（.webp）
 - `assets/voice-new.js` — 新配音
@@ -34,6 +35,13 @@
 | 阿哲 | 擋通知讓他睡著 | 先刪掉一個錯的回應 |
 | 老吳 | 跟著步調散步 | 泡泡停留較久 |
 
+## 探索世界
+
+- 世界一開始偏冷色，散落 24 盞熄掉的小燈（宿舍 3、餐廳 3、辦公室 4、工作室 3、廣場 4、商店街 7）。走近就會亮：周圍恢復色彩、播一句原本的錄音、給一個說服用的道具；整區點亮動員 +100。紀錄在存檔的 `fun.lamps`。
+- 場景由 `blender/world.py` 產生，座標與 `game.js` 的任務點相同。碰撞也由它輸出成 `assets/models/colliders.json`，**改了家具位置要一起重跑**，否則會有隱形牆。
+- 擋在鏡頭和主角中間的東西會自動挖洞（`toy.js` 的 `spark`），所以可以放心擺招牌和樹。
+- 夜晚的路燈和室內燈位置在 `world.js` 的 `POSTS`、`ROOMS`。
+
 ## 配音
 
 - `assets/voice-new.js` 的錄音會取代 `audio-*.js` 裡同檔名的原錄音；原錄音都還在。
@@ -47,8 +55,9 @@
 1. 人物：`python blender/characters.py 輸出資料夾 [角色...]`
 2. 餐廳：`python blender/cafeteria.py 輸出資料夾 blender/img mesh`，再把 `mesh` 換成 `out`、`shell`、`props` 各跑一次（最後加取樣數，正式版用 40）
 3. 說服用的小場景：`python blender/sets.py 輸出資料夾 blender/img office|studio|plaza mesh`，再把 `mesh` 換成 `far`、`near`（取樣 24）
-4. 立體標題字：`python blender/title.py 輸出資料夾 NotoSansCJK-Black.ttc`
-5. `node blender/compress.mjs assets/models 輸出資料夾/*.glb`，貼圖直接複製
+4. 世界：`python blender/world.py 輸出資料夾 blender/img all all` 輸出碰撞表；每一區（home、office、studio、plaza、st_a～st_d、back）再各跑 `mesh` 和 `near`（取樣 22）；會動的道具用 `blender/props.py`
+5. 立體標題字：`python blender/title.py 輸出資料夾 NotoSansCJK-Black.ttc`
+6. `node blender/compress.mjs assets/models 輸出資料夾/*.glb`，貼圖直接複製
 
 ## 已知限制
 

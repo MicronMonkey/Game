@@ -125,6 +125,7 @@
         this.step++; this.next += B;
       }
     },
+    blip(n) { if (!G.settings.sound) return; if (!this.ctx) { this.start(); this.stop(); } const o = this.on; this.on = true; this.play("truth", n % 3); this.on = o; },
     play(k, n) {
       if (!this.on || !this.ctx) return; const t = this.ctx.currentTime, P = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568];
       if (k === "pop") { const f = P[clamp(n | 0, 0, 8)]; this.note(f, t, .13, .24, "triangle", null, f * 1.5); this.hiss(t, .05, .2, 2600, 1); }
@@ -535,7 +536,7 @@
   /* ---- 每一格 ---- */
   function update(dt, t) {
     if (!G) return; if (!window.WGOpen?.active) FX.update(dt, t); Hud.tick(dt); if (!S) return; S.t += dt; Snd.tick();
-    const U = window.WGToy.U, x = S.L.seat[0], z = S.L.seat[1] + S.oz; cam(S.ck); if (S.sky) G.scene.background = S.sky; U.uC.value.set(x, 0, z + .4); U.uCool.value += ((S.ph === "win" || S.ph === "fin" ? .85 : .8) - U.uCool.value) * Math.min(1, dt * 2.5);
+    window.WGToy.U.uLr.value = 3.6; window.WGToy.U.uN.value = 0; const U = window.WGToy.U, x = S.L.seat[0], z = S.L.seat[1] + S.oz; cam(S.ck); if (S.sky) G.scene.background = S.sky; U.uC.value.set(x, 0, z + .4); U.uCool.value += ((S.ph === "win" || S.ph === "fin" ? .85 : .8) - U.uCool.value) * Math.min(1, dt * 2.5);
     S.R += (S.Rto - S.R) * (1 - Math.exp(-dt * (S.ph === "win" ? 1.5 : 3))); U.uR.value = S.R; U.uGlow.value += ((S.ph === "win" || S.ph === "fin" ? 0 : .22) - U.uGlow.value) * Math.min(1, dt * 1.3);
     S.solo();
     // 鏡頭
@@ -565,10 +566,11 @@
   /* ================= 頭像（直接拍 3D 模型） ================= */
   const Face = {
     url: {},
-    shoot() {
+    more(l) { this.shoot(l.filter((k) => window.WGToy.glb[k]).map((k) => [k, "#ffe2b8"])); },
+    shoot(list) {
       const R = G.renderer, sz = R.getSize(new T.Vector2()), pr = R.getPixelRatio(), sh = R.shadowMap.enabled; R.shadowMap.enabled = false; R.setPixelRatio(1); R.setSize(176, 176, false);
       const c = new T.PerspectiveCamera(24, 1, .1, 20), U = window.WGToy.U, r0 = U.uR.value; U.uR.value = 999;
-      for (const [k, col] of [["hero", "#ffd76a"], ["heroN", "#33478f"], ["an", "#ffc2cc"], ["hao", "#a9dff0"], ["mei", "#ffe08a"], ["lin", "#d8c9ff"], ["zhe", "#bfe8cf"], ["wu", "#ffd2a8"]]) {
+      for (const [k, col] of list || [["hero", "#ffd76a"], ["heroN", "#33478f"], ["an", "#ffc2cc"], ["hao", "#a9dff0"], ["mei", "#ffe08a"], ["lin", "#d8c9ff"], ["zhe", "#bfe8cf"], ["wu", "#ffd2a8"]]) {
         const s = new T.Scene(); s.background = new T.Color(col); s.add(new T.HemisphereLight("#ffffff", "#ffcf9a", 2.2)); const l = new T.DirectionalLight("#fff0d2", 2.2); l.position.set(2, 3, 4); s.add(l);
         const y = window.WGToy.make(k === "heroN" ? "hero" : k); if (k === "heroN") { s.children.forEach((o) => { if (o.isLight) o.intensity *= .62; }); } y.root.rotation.y = -.2; y.setFace("glad"); s.add(y.root); c.position.set(0, 1.5, 3.1); c.lookAt(0, 1.4, 0); R.render(s, c); Face.url[k] = R.domElement.toDataURL("image/jpeg", .85);
       }

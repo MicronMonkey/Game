@@ -2923,7 +2923,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	// Clear standing spots for auto-walk / quest navigation (the NPC
 	// centre itself is often a chair or behind a counter).
 	const NPC_APPROACH = {
-		an: [-2.2, 0.55], hao: [2.2, 0.55], mei: [0, -3.05],
+		an: [-2.2, 0.55], hao: [2.2, 0.55], mei: [1.4, -4.1],
 		lin: [-13.6, 4.55], zhe: [13.6, -2.55], yun: [20.8, -2.55],
 		wu: [30.9, 2.75], chair: [39.6, 0.15]
 	};
@@ -5836,7 +5836,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 		for (const m of envSignMats) m.emissiveIntensity = .3 + (1 - dayF) * .75;
 		if (envBusCollider && envBus) {
 			envBusCollider.minX = envBus.position.x - 4.4; envBusCollider.maxX = envBus.position.x + 4.4;
-			envBusCollider.minZ = 11.75; envBusCollider.maxZ = 14.45;
+			envBusCollider.minZ = window.WGWorld?.ready ? 10.75 : 11.75; envBusCollider.maxZ = window.WGWorld?.ready ? 13.05 : 14.45;
 		}
 		if (envScooterRide && !settings.reduceMotion) {
 			// phase-based so the rider can yield to people in the lane
@@ -7551,6 +7551,7 @@ if (e.key.toLowerCase() === "q") { const ph = $("#phone"); if (!ph.classList.con
 				g.fillStyle = "#f5d78a"; g.beginPath(); g.arc(x2, y2, 8, 0, 7); g.fill();
 				g.strokeStyle = "#2a1d04"; g.lineWidth = 3; g.stroke();
 			}
+			window.WGWorld?.ready && window.WGWorld.map(g, xy);
 			const [px, py] = xy(player.pos.x, player.pos.z);
 			g.save(); g.translate(px, py); g.rotate(Math.atan2(Math.sin(player.heading), -Math.cos(player.heading)) + Math.PI);
 			g.fillStyle = "#fff"; g.strokeStyle = "#b9822e"; g.lineWidth = 2.5;
@@ -7590,6 +7591,7 @@ if (e.key.toLowerCase() === "q") { const ph = $("#phone"); if (!ph.classList.con
 			g.fillStyle = anchorUnlocked(a) ? "#ffe9a8" : "rgba(160,168,188,.55)";
 			g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .7, y); g.lineTo(x, y + r); g.lineTo(x - r * .7, y);
 			g.closePath(); g.fill(); g.strokeStyle = "#2a1d04"; g.lineWidth = 1.6; g.stroke(); });
+		window.WGWorld?.ready && window.WGWorld.map(g, (x, z) => mapXY(x, z, w, h));
 		const [px, py] = mapXY(player.pos.x, player.pos.z, w, h);
 		g.save(); g.translate(px, py); g.rotate(Math.atan2(Math.sin(player.heading), -Math.cos(player.heading)) + Math.PI);
 		g.fillStyle = "#fff"; g.strokeStyle = "#b9822e"; g.lineWidth = 2;
@@ -9131,7 +9133,7 @@ ${tile(state.energy, "精力")}
 		ledger: "📒 帳簿門檻紀錄：看帳要開鏡頭"
 	};
 	function persuadedCount() { return Object.keys(state.mobilize.persuaded).length; }
-	function mobilizeCount() { ensureSystems(state); return Math.min(MOBILIZE_GOAL, MOBILIZE_BASE + persuadedCount() * MOBILIZE_EACH + (state.fun.comboBonus || 0) + (state.fun.relay.bonus || 0) + (state.fun.donateBonus || 0)); }
+	function mobilizeCount() { ensureSystems(state); return Math.min(MOBILIZE_GOAL, MOBILIZE_BASE + persuadedCount() * MOBILIZE_EACH + (state.fun.comboBonus || 0) + (state.fun.relay.bonus || 0) + (state.fun.donateBonus || 0) + (state.fun.lampBonus || 0)); }
 
 	// ===== 島嶼評價式動員評價：星級 + 一句「還差什麼」=====
 	function mobilizeRating() {
@@ -12655,6 +12657,7 @@ ${chapterSelectHtml()}
 	window.WG = {
 		trial: false, three, scene, camera, renderer, sun, hemi, figures: allFigures, player, colliders, cutawayWalls, settings,
 		keep: [markerGem, markerRing, tapRing, motes, ...envSpotRings.map((r) => r.ring)],
+		marker, guideDots, phoneLight: phoneLightObj, save, get bus() { return envBus; }, get busCollider() { return envBusCollider; },
 		get spotRings() { return envSpotRings.map((r) => r.ring); },
 		get state() { return state; },
 		get playing() { return playing; },
@@ -12675,6 +12678,7 @@ ${chapterSelectHtml()}
 	};
 	window.WGToy?.init(window.WG);
 	window.WGPlay?.init(window.WG);
+	window.WGWorld?.init(window.WG);
 	let frameCount = 0;
 	let hudTick = 0;
 	function animate() {
@@ -12923,6 +12927,7 @@ ${chapterSelectHtml()}
 		markerGem.position.y = 2.35 + (settings.reduceMotion ? 0 : Math.sin(t * 2.4) * .14);
 		markerRing.scale.setScalar(1 + (settings.reduceMotion ? 0 : Math.sin(t * 3) * .08));
 		window.WGToy?.update(dt, t, dayF);
+		window.WGWorld?.update(dt, t, dayF);
 		window.WGPlay?.update(dt, t);
 		window.WGOpen?.update(dt, t);
 		motes.rotation.y = settings.reduceMotion ? 0 : t * .006;

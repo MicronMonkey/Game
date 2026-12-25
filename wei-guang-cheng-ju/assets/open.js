@@ -83,7 +83,7 @@
   function update(dt, t) {
     if (window.WGOpen.pause) { skew += dt; dt = 0; } t -= skew; now = t; if (st === "off" || !G) return; if (P.active) { U0(); logo.visible = false; nightG.visible = false; actors.forEach((a) => { a.toy.root.visible = false; }); return; }
     logo.visible = true; actors.forEach((a) => { a.toy.root.visible = true; });
-    const U = Toy.U, e = t - t0; solo(); if (P.Snd.on) P.Snd.tick(); P.FX.update(dt, t); G.scene.background = sky;
+    const U = Toy.U, e = t - t0; U.uLr.value = 3.6; solo(); if (P.Snd.on) P.Snd.tick(); P.FX.update(dt, t); G.scene.background = sky;
     if (st === "wait" || st === "film") {
       const s = SHOTS[Math.max(0, shot)], k = ease(clamp(e / s.d, 0, 1)); cam.p.copy(V(s.cam[0])).lerp(V(s.cam[1]), k); cam.l.copy(V(s.look[0])).lerp(V(s.look[1]), k); U.uNight.value = s.dark; U.uR.value = -1; U.uCool.value = 1;
       if (st === "film" && e > s.d) shot < SHOTS.length - 1 ? setShot(shot + 1) : finale();
@@ -133,7 +133,7 @@
 
   // 載入進度：先算程式檔，再算模型
   window.WGOpen = {
-    boot, update, stop, title, layout, get active() { return st !== "off" && !(P && P.active); }, get state() { return st; }, skip: () => { if (st === "film" || st === "finale" || st === "wait") toTitle(); }, get ready() { return ready; }, pause: false, info: () => ({ e: now - t0, shot })
+    owns: (c) => c === logo || c === nightG || actors.some((a) => a.toy.root === c), boot, update, stop, title, layout, get active() { return st !== "off" && !(P && P.active); }, get state() { return st; }, skip: () => { if (st === "film" || st === "finale" || st === "wait") toTitle(); }, get ready() { return ready; }, pause: false, info: () => ({ e: now - t0, shot })
   };
   const sk = document.getElementById("op-skip"); if (sk) sk.onclick = () => window.WGOpen.skip();
 })();

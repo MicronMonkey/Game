@@ -1649,7 +1649,7 @@ body.hud-card-open #touch-ui,body.hud-card-open #quickbar{opacity:0;pointer-even
 <script>
   // 載入進度：程式檔佔六成，模型佔四成。小光會跟著變亮
   (function () {
-    var n = 0, m = 0, F = 17, M = 18;
+    var n = 0, m = 0, F = 18, M = 21;
     function show() { var p = Math.min(1, n / F * .6 + m / M * .4), e = document.getElementById('op-load'), l = document.getElementById('op-light'); if (l) l.style.setProperty('--p', p); if (e && !document.getElementById('opening').classList.contains('ready')) e.textContent = '載入中 ' + Math.round(p * 100) + '%'; }
     document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { n++; show(); } }, true);
     window.__loadTick = function () { m++; show(); };
@@ -2120,6 +2120,7 @@ body.hud-card-open #touch-ui,body.hud-card-open #quickbar{opacity:0;pointer-even
 <script src="assets/toy.js"></script>
 <script src="assets/play.js"></script>
 <script src="assets/open.js"></script>
+<script src="assets/world.js"></script>
 <script src="assets/game.js"></script>
 </body>
 </html>
