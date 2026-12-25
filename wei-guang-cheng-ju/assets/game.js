@@ -1672,7 +1672,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 				if (humAudio.paused && !document.hidden) playEl(humAudio, "hum");
 				// ease ducking (dialogue/voice) and story-beat dips
 				const inDialogue = voiceSpeakingId || !document.getElementById("dialogue")?.classList.contains("hidden");
-				musicDuck += ((window.WGPlay?.active || window.WGOpen?.active ? 0 : inDialogue ? .3 : 1) - musicDuck) * .18;
+				musicDuck += ((window.WGPlay?.active || window.WGOpen?.active || window.WGBattle?.active ? 0 : inDialogue ? .3 : 1) - musicDuck) * .18;
 				ambDuck += ((inDialogue ? .12 : 1) - ambDuck) * .18;
 				if (Date.now() > musicBeatUntil) musicBeat += (1 - musicBeat) * .06;
 				if (musicFade) {
@@ -9688,6 +9688,7 @@ ${attempts >= 1 && !done ? `<p class="line-narration">💡 ${esc(p.hint)}</p>` :
 	function startRelayPlanning(picked = []) {
 		if (!beatUnlocked("relay")) { toast(beatLockText("relay"), 4600); return; }
 		closePhone();
+		if (window.WGBattle?.start("run")) return;
 		openDialogueCard("🌙 夜班委託書接龍", "路徑規劃：夜班同事一個傳一個簽");
 		frameDialogue("solo");
 		const cur = picked.length ? NPC_POS[picked[picked.length - 1]] : RELAY_START;
@@ -9777,6 +9778,7 @@ ${attempts >= 1 && !done ? `<p class="line-narration">💡 ${esc(p.hint)}</p>` :
 	function startDebate() {
 		if (!beatUnlocked("debate")) { toast(beatLockText("debate"), 4600); return; }
 		if (isDialogueOpen()) closeDialogue();
+		if (window.WGBattle?.start("spam")) return;
 		debateRound = 0;
 		debateWrongStreak = 0;
 		modalOpen = true;
@@ -11715,7 +11717,7 @@ ${L.saved ? `<button data-app="action">✅ 回任務清單看下一步</button><
 	const BTN_ICONS = [["關閉", "✕ "], ["繼續", "▶ "], ["重玩", "🔁 "], ["回標題", "🏠 "], ["自由探索", "🚶 "], ["傳送", "✦ "], ["送出", "📨 "], ["檢舉", "🚩 "], ["導航", "🧭 "], ["詳情", "🔍 "], ["確定", "✓ "], ["取消", "✕ "], ["簽", "✍️ "], ["捐", "💛 "], ["休息", "😴 "], ["開始", "▶ "], ["跳過", "⏩ "], ["知道了", "✓ "], ["查看", "👀 "], ["領取", "🎁 "], ["購買", "🛒 "], ["吃", "🍽️ "]];
 	function decorateButtons(root) {
 		(root || document).querySelectorAll("button").forEach((b) => {
-			if (b.closest("#dialogue-choices, #pz, #wg-hud, #title-screen") || b.dataset.icoDone) return;
+			if (b.closest("#dialogue-choices, #pz, #bt, #wg-hud, #title-screen") || b.dataset.icoDone) return;
 			const t = b.textContent.trim();
 			if (!t || /^[\p{Extended_Pictographic}✕✓✦▶‹›]/u.test(t)) { b.dataset.icoDone = "1"; return; }
 			const hit = BTN_ICONS.find(([k]) => t.startsWith(k) || t.includes(k));
@@ -12674,11 +12676,24 @@ ${chapterSelectHtml()}
 			ensureEnhanced(); state = freshState("A"); window.WG.trial = true; playing = true; modalOpen = true;
 			$("#title-screen").classList.add("hidden"); unlockAudio();
 		},
+		DEBATE_ROUNDS, gainEvidence,
+		// 洗版大戰、夜班衝刺的獎勵：沿用原本辯論和接龍的紀錄
+		battleDone: (kind, rank) => {
+			const before = mobilizeCount();
+			if (kind === "spam") {
+				const first = !state.debate.done; state.debate.done = true; state.debate.wins = Math.max(state.debate.wins, DEBATE_ROUNDS.length); save();
+				gainFragment("debate"); gainMeme("terms"); unlockAch("debateWin"); return first ? "留言區安靜了，大家開始一起問" : "";
+			}
+			const q = funState().relay, bonus = rank === "S" ? 220 : rank === "A" ? 170 : 120; q.active = false; q.plays++; if (!q.rating || bonus > q.bonus) { q.rating = rank; q.bonus = Math.max(q.bonus, bonus); } save();
+			unlockAch("relayDone"); if (rank === "S") unlockAch("relayS"); gainFragment("relay"); gainMeme("read"); checkMilestones(before);
+			const d = mobilizeCount() - before; return d > 0 ? `動員 +${d} 人` : "";
+		},
 		leaveTrial: () => { window.WG.trial = false; state = loadSave("A") || freshState("A"); showTitle(); }
 	};
 	window.WGToy?.init(window.WG);
 	window.WGPlay?.init(window.WG);
 	window.WGWorld?.init(window.WG);
+	window.WGBattle?.init(window.WG);
 	let frameCount = 0;
 	let hudTick = 0;
 	function animate() {
@@ -12930,6 +12945,7 @@ ${chapterSelectHtml()}
 		window.WGWorld?.update(dt, t, dayF);
 		window.WGPlay?.update(dt, t);
 		window.WGOpen?.update(dt, t);
+		window.WGBattle?.update(dt, t);
 		motes.rotation.y = settings.reduceMotion ? 0 : t * .006;
 		if (frameCount++ % 90 === 0) renderer.shadowMap.needsUpdate = true;
 		// phone expanded over a blurred backdrop: render the world at a

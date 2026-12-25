@@ -93,7 +93,7 @@
 
   function update(dt, t, dayF) {
     if (!ready) { const w = G && G.playing && !G.trial && !P.active; if (w !== waiting) { waiting = w; $("#w-wait")?.classList.toggle("on", !!w); } return; }
-    const busy = P.active || window.WGOpen.active, on = G.playing && !busy; const p = G.player.pos; el.card.classList.toggle("hide", !on || G.modalOpen);
+    const busy = P.active || window.WGOpen.active || window.WGBattle.active, on = G.playing && !busy; const p = G.player.pos; el.card.classList.toggle("hide", !on || G.modalOpen);
     U.uCut.value = on ? 1 : 0; U.uWorld.value = on ? 1 : 0; if (busy) return;
     for (const k in chunks) { const c = CHUNKS[k]; chunks[k].g.visible = k === "back" || Math.abs(c[0] - G.camera.position.x) < 27; }
     if (G.bus) { bus.visible = true; bus.position.set(G.bus.position.x, 0, 11.9); bus.rotation.y = G.bus.rotation.y; }
@@ -113,7 +113,7 @@
   }
 
   window.WGWorld = {
-    get ready() { return ready; }, LAMPS, lamps, update, hint, chunks, zoneAt, light,
+    get ready() { return ready; }, POSTS, LAMPS, lamps, update, hint, chunks, zoneAt, light,
     init(g) {
       G = g; T = g.three; Toy = window.WGToy; P = window.WGPlay; U = Toy.U; const app = document.getElementById("app");
       const c = el.card = document.createElement("div"); c.id = "w-card"; app.append(c); const w = document.createElement("div"); w.id = "w-wait"; w.innerHTML = "<i></i><b>街上的人正在就位…</b>"; app.append(w);

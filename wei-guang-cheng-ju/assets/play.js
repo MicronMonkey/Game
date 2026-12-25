@@ -174,7 +174,11 @@
         const sit = this.seated ? 1 : 0; b["leg" + s].rotation.x = sit ? -1.5 : this.leg ? this.leg * (s === "L" ? 1 : -1) : 0; b["knee" + s].rotation.x = sit ? 1.32 + Math.sin(t * 2.3 + this.ph + (s === "L" ? 0 : 2)) * .12 : 0;
       }
       b.head.rotation.set(this.sp("hx", P.h[0] + w * .02, dt), this.sp("hy", this.look, dt, 60), this.sp("hz", P.h[2] + Math.sin(t * .8 + this.ph) * .03, dt));
-      b.torso.rotation.x = this.sp("t", P.t, dt); b.torso.scale.y = 1 + w * .012;
+      if (this.run != null) {      // 跑步：手腳大擺動
+        const r = this.run, k = Math.sin(r); for (const s of "LR") { const q = s === "L" ? 1 : -1; b["leg" + s].rotation.x = -k * q * 1.05; b["knee" + s].rotation.x = Math.max(0, Math.sin(r + (q > 0 ? 2.2 : 5.3))) * 1.5; b["arm" + s].rotation.x = k * q * 1.0 - .25; b["fore" + s].rotation.x = -1.35; }
+        b.head.rotation.set(-.14, 0, (this.lean || 0) * .6);
+      }
+      b.torso.rotation.x = this.sp("t", this.run != null ? .24 : P.t, dt); b.torso.rotation.z = this.run != null ? -(this.lean || 0) : 0; b.torso.scale.y = 1 + w * .012;
       this.bounce += this.bv * dt; this.bv -= this.bounce * 260 * dt; this.bv *= Math.exp(-7 * dt); const q = clamp(this.bounce, -.12, .2);
       m.scale.set(1 - q * .55, 1 + q, 1 - q * .55); m.position.y = (this.seated ? .07 : 0) + Math.max(0, q) * .5 + (this.p === "cheer" ? Math.abs(Math.sin(t * 6.5 + this.ph)) * .07 : 0);
       if (this.fHold > 0 && (this.fHold -= dt) <= 0) this.toy.setFace(this.fc = this.fNext);
