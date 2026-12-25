@@ -3,6 +3,12 @@
     // loading screen (black-box clock + tips) shows immediately instead
     // of a blank page while the scene constructs.
     window.__bootGame = function () { if (window.__gameBooted || window.__booting) return; window.__booting = true;
+    // The embedded recordings are MP3 but labelled application/octet-stream,
+    // which browsers refuse to play: that silenced ALL music, ambience, sound
+    // effects and voices. Relabel them before anything reads them.
+    Object.keys(window).forEach(function (k) {
+      if (k.indexOf("__WG_ASSET_") === 0 && typeof window[k] === "string") window[k] = window[k].replace("data:application/octet-stream", "data:audio/mpeg");
+    });
 (function(three) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -1463,7 +1469,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	let playing = false;
 	let modalOpen = false;
 	const save = () => {
-		if (playing) safeStore.setItem(saveKey(state.route), JSON.stringify(state));
+		if (playing && !window.WG?.trial) safeStore.setItem(saveKey(state.route), JSON.stringify(state));
 	};
 	let audioCtx = null;
 	let masterGain = null;
@@ -1666,7 +1672,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 				if (humAudio.paused && !document.hidden) playEl(humAudio, "hum");
 				// ease ducking (dialogue/voice) and story-beat dips
 				const inDialogue = voiceSpeakingId || !document.getElementById("dialogue")?.classList.contains("hidden");
-				musicDuck += ((inDialogue ? .3 : 1) - musicDuck) * .18;
+				musicDuck += ((window.WGPlay?.active ? 0 : inDialogue ? .3 : 1) - musicDuck) * .18;
 				ambDuck += ((inDialogue ? .12 : 1) - ambDuck) * .18;
 				if (Date.now() > musicBeatUntil) musicBeat += (1 - musicBeat) * .06;
 				if (musicFade) {
@@ -2232,9 +2238,9 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 		const vol = strength * (.3 + Math.random() * .14) * (settings.volume ?? .9)
 			* volOf("sfxVolume", .8) * distGain * (left ? .94 : 1);
 		if (vol < .004) return;
-		el.src = `assets/audio/sfx-step-${surface}-${variant}.mp3`;
+		el.src = AUDIO_FILES.sfx.footstep;
 		el.volume = Math.min(1, vol);
-		el.playbackRate = rate;
+		el.playbackRate = rate * ({ tile: 1.12, concrete: 1.05, wood: .9, carpet: .78 }[surface] || 1);
 		try { el.currentTime = 0; } catch {}
 		const pr = el.play();
 		if (pr && pr.catch) pr.catch(() => { if (audioCtx) noiseBurst(audioCtx.currentTime, .12, "lowpass", left ? 210 : 260, .06); });
@@ -2309,7 +2315,73 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 		voicePaused = false;
 		if (cb) cb();
 	});
+	// The recordings live in audio-*.js; look them up by their file name.
+	const VOICE_ASSETS = {
+		"inner-an-0.mp3": window.__WG_ASSET_040,
+		"inner-an-1.mp3": window.__WG_ASSET_041,
+		"inner-an-2.mp3": window.__WG_ASSET_042,
+		"inner-an-3.mp3": window.__WG_ASSET_043,
+		"inner-an-4.mp3": window.__WG_ASSET_044,
+		"inner-hao-0.mp3": window.__WG_ASSET_045,
+		"inner-hao-1.mp3": window.__WG_ASSET_046,
+		"inner-hao-2.mp3": window.__WG_ASSET_047,
+		"inner-hao-3.mp3": window.__WG_ASSET_048,
+		"inner-zhe-0.mp3": window.__WG_ASSET_049,
+		"inner-zhe-1.mp3": window.__WG_ASSET_050,
+		"inner-zhe-2.mp3": window.__WG_ASSET_051,
+		"inner-yun-0.mp3": window.__WG_ASSET_052,
+		"inner-lin-1.mp3": window.__WG_ASSET_053,
+		"inner-lin-2.mp3": window.__WG_ASSET_054,
+		"inner-lin-0.mp3": window.__WG_ASSET_055,
+		"inner-mei-0.mp3": window.__WG_ASSET_056,
+		"inner-cf-0.mp3": window.__WG_ASSET_057,
+		"inner-clerk-0.mp3": window.__WG_ASSET_058,
+		"inner-clerk-1.mp3": window.__WG_ASSET_059,
+		"inner-auntie-0.mp3": window.__WG_ASSET_060,
+		"inner-auntie-1.mp3": window.__WG_ASSET_061,
+		"inner-wu-0.mp3": window.__WG_ASSET_062,
+		"inner-wu-1.mp3": window.__WG_ASSET_063,
+		"inner-chair-0.mp3": window.__WG_ASSET_064,
+		"inner-tychair-0.mp3": window.__WG_ASSET_065,
+		"inner-tychair-1.mp3": window.__WG_ASSET_066,
+		"inner-zhou-0.mp3": window.__WG_ASSET_067,
+		"inner-cm-0.mp3": window.__WG_ASSET_068,
+		"inner-cm-1.mp3": window.__WG_ASSET_069,
+		"inner-cm-2.mp3": window.__WG_ASSET_070,
+		"inner-reporter-0.mp3": window.__WG_ASSET_071,
+		"inner-crossing-0.mp3": window.__WG_ASSET_072,
+		"inner-crossing-1.mp3": window.__WG_ASSET_073,
+		"story-b01-hao.mp3": window.__WG_ASSET_074,
+		"story-b01-an.mp3": window.__WG_ASSET_075,
+		"story-b01-hero.mp3": window.__WG_ASSET_076,
+		"story-b02-an.mp3": window.__WG_ASSET_077,
+		"story-b02-hao.mp3": window.__WG_ASSET_078,
+		"story-b02-hero.mp3": window.__WG_ASSET_079,
+		"story-b02-an2.mp3": window.__WG_ASSET_080,
+		"story-b02-hao2.mp3": window.__WG_ASSET_081,
+		"story-b02-an3.mp3": window.__WG_ASSET_082,
+		"story-b02b-hero.mp3": window.__WG_ASSET_083,
+		"story-b02b-chair.mp3": window.__WG_ASSET_084,
+		"story-b02b-hero2.mp3": window.__WG_ASSET_085,
+		"story-b02b-chair2.mp3": window.__WG_ASSET_086,
+		"story-b02c-hao.mp3": window.__WG_ASSET_087,
+		"story-b02c-an.mp3": window.__WG_ASSET_088,
+		"story-b02c-hero.mp3": window.__WG_ASSET_089,
+		"story-b02c-hao2.mp3": window.__WG_ASSET_090,
+		"story-b03-an.mp3": window.__WG_ASSET_091,
+		"story-b03-hero.mp3": window.__WG_ASSET_092,
+		"story-b03-hero2.mp3": window.__WG_ASSET_093,
+		"story-b03-r1.mp3": window.__WG_ASSET_094,
+		"story-b04-hero.mp3": window.__WG_ASSET_095,
+		"story-b04-hero2.mp3": window.__WG_ASSET_096,
+		"story-b04b-an.mp3": window.__WG_ASSET_097,
+		"story-b04b-hao.mp3": window.__WG_ASSET_098,
+		"story-b04b-hero.mp3": window.__WG_ASSET_099,
+		"story-b04b-an2.mp3": window.__WG_ASSET_100,
+	};
+	const voiceSrc = (file) => VOICE_ASSETS[file] || null;
 	function playVoiceFile(file, speakerId, onEnd) {
+		if (!voiceSrc(file)) { stopVoice(); if (onEnd) setTimeout(onEnd, 1600); return; }
 		voicePrimeToken++;
 		stopVoice();
 		voicePrimed = true;
@@ -2317,7 +2389,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 		voiceOnEnd = onEnd || null;
 		voiceAudio.muted = false;
 		voiceAudio.volume = Math.max(.05, Math.min(1, (settings.volume ?? .9) * volOf("voiceVolume", .95) * 1.12));
-		voiceAudio.src = "assets/voice/" + file;
+		voiceAudio.src = voiceSrc(file);
 		logAudio("voice-play:" + file);
 		const p = voiceAudio.play();
 		if (p && p.catch) p.catch(() => {
@@ -2541,8 +2613,9 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	}
 	// Concern bubble: the worry itself, in words, above the head --
 	// no expression-reading step; you see what he fears, then talk.
-	const NPC_CONCERN_BUBBLE = { an: "😟 怕被貼標籤", hao: "🥱 夜班去不了", lin: "🤔 證書還沒下？",
-		mei: "🍲 餐廳走不開", wu: "🚶 只想平安", zhe: "💻 累到撐不住" };
+	// What each colleague gives once they are on your side (see assets/play.js).
+	const NPC_CONCERN_BUBBLE = { an: "🤝 看穿真心話", hao: "🤝 擋住視線", lin: "🤝 多聽一句",
+		mei: "🤝 午休加長", wu: "🤝 氣氛變慢", zhe: "🤝 刪掉錯的" };
 	function concernSprite(text) {
 		const c = document.createElement("canvas");
 		c.width = 512; c.height = 160;
@@ -3404,6 +3477,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	const envTraffic = { lights: [], countTex: null, countCtx: null, lastSec: -1 };
 	let moonSprite = null;
 	function enhanceScene() {
+		let spotRing = () => {};
 		renderer.toneMapping = three.ACESFilmicToneMapping;
 		renderer.toneMappingExposure = 1.18;
 		texPlane(ZONE_X.home, .075, 0, 15.4, 16.4, woodTex("#9a7350", "rgba(70,45,25,0.8)", 3, 3), .72);
@@ -4202,7 +4276,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 					}
 				}
 			}, 512, 320, 1, 1);
-			const spotRing = (x, z) => {
+			spotRing = (x, z) => {
 				const ring = new three.Mesh(new three.RingGeometry(.42, .55, 32),
 					new three.MeshBasicMaterial({ color: 0xf5d78a, transparent: true, opacity: 0, side: three.DoubleSide, depthWrite: false }));
 				ring.rotation.x = -Math.PI / 2;
@@ -6222,7 +6296,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 		const dpr = window.devicePixelRatio || 1;
 		if (q === "low") renderer.setPixelRatio(1);
 		else if (q === "high") renderer.setPixelRatio(Math.min(dpr, 2));
-		else renderer.setPixelRatio(1);
+		else renderer.setPixelRatio(Math.min(dpr, 1.75));
 		resize();
 	}
 	let frameEma = 16;
@@ -6258,6 +6332,10 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	// over the blocky base scenery; colliders/interactions/quests are the
 	// game's own, and if a model fails to load the base scene still works.
 	function loadBlenderScenes() {
+		// Only when those GLBs are really shipped: without them these colliders
+		// would be invisible walls. (cafeteria now comes from assets/toy.js)
+		const shipped = window.__WG_SCENE_MODELS || [];
+		if (!shipped.length) return;
 		// colliders for the new furniture (positions match the Blender script)
 		for (const [x, z, w, d, owner] of [
 			[-4.6, 6.4, 3.3, .65], [4.6, 6.4, 3.3, .65],
@@ -6277,7 +6355,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 			[10.3, 6.3, 1.7, 1.7], [11.9, 6.6, 1.3, 1.3], [10, 2.2, .5, .5],
 			[18.6, 13.25, 1.9, .8],
 			[-40.5, 6.6, 1.1, 1.1], [-28.05, 3.9, 1.0, 1.0],
-			[30.8, 5.4, 1.2, .6], [37.2, 5.4, 1.2, .6]
+			[30.8, 5.4, 1.2, .6], [37.2, 5.4, 1.2, .6],
 			// v19 collision audit: chairs, shelves, counters and props
 			// characters used to clip through (owner = seated NPC whose
 			// own chair this is)
@@ -6331,7 +6409,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 				g.visible = Math.hypot(player.pos.x - cx, player.pos.z - cz) < 30;
 			}
 		}, 700);
-		["cafeteria", "street-store", "dorm", "plaza", "office", "studio"].forEach((name, i) => {
+		["cafeteria", "street-store", "dorm", "plaza", "office", "studio"].filter((n) => shipped.includes(n)).forEach((name, i) => {
 			setTimeout(() => loader.load("assets/models/" + name + ".glb", (gltf) => {
 					// shrink the merged Blender pendant shades (wide black
 				// cones) toward their stems and lift them a little;
@@ -6747,8 +6825,8 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	}
 	function playInnerVoice(fig, entry, dist) {
 		if (!settings.sound || settings.innerVoice === false) return;
-		if (entry.file) {
-			innerAudio.src = "assets/voice/" + entry.file;
+		if (voiceSrc(entry.file)) {
+			innerAudio.src = voiceSrc(entry.file);
 			innerAudio.volume = Math.max(.05, Math.min(.85, (.85 - dist * .11) * (settings.volume ?? .9) * volOf("voiceVolume", .95)));
 			innerState.playingId = fig.id;
 			const pr = innerAudio.play();
@@ -8092,7 +8170,7 @@ ${tile(state.energy, "精力")}
 				body.appendChild(chip);
 			}
 			$("#dialogue-progress").textContent = `${idx + 1} / ${lines.length}`;
-			$("#btn-tts").classList.toggle("hidden", !(sp && file));
+			$("#btn-tts").classList.toggle("hidden", !(sp && file && voiceSrc(file)));
 			$("#dialogue-choices").innerHTML = "";
 			const autoRow = document.createElement("div");
 			autoRow.className = "auto-row";
@@ -8115,7 +8193,7 @@ ${tile(state.energy, "精力")}
 			}
 			$("#dialogue-choices").appendChild(autoRow);
 			lineAdvance = advance;
-			if (sp && file && settings.sound) {
+			if (sp && file && settings.sound && voiceSrc(file)) {
 				playVoiceFile(file, sp, () => {
 					if (pauseReasons.size) {
 						timerRemaining = 420;
@@ -8451,7 +8529,7 @@ ${tile(state.energy, "精力")}
 		$("#cg-detail").textContent = card.detail;
 		$("#cg-stat").innerHTML = `${esc(card.stat)}<small>${esc(card.statSub || "")}</small>`;
 		const total = (CG_SEQUENCES[currentStep()?.id] || []).length;
-		$("#cg-dots").textContent = "●".repeat(total - cgQueue.length + 1) + "○".repeat(Math.max(0, cgQueue.length - 1));
+		$("#cg-dots").textContent = "●".repeat(Math.max(0, total - cgQueue.length + 1)) + "○".repeat(Math.max(0, cgQueue.length - 1));
 		ov.classList.remove("hidden");
 		sfx("paper");
 		// Key-moment staging plays itself; tap / Enter only fast-forwards.
@@ -9446,6 +9524,7 @@ ${state.msgReply.last ? `<div class="chat-result">${esc(state.msgReply.last)}</d
 		return `<span class="progress-hearts" aria-label="已說服 ${done}／6">${hearts}</span> <span class="progress-stars">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</span> <small>已說服 ${done}／6 位同事</small>`;
 	}
 	function persuadeTalk(npcId) {
+		if (!state.mobilize.persuaded[npcId] && window.WGPlay?.start(npcId)) return;
 		const npc = NPCS.find((n) => n.id === npcId);
 		const p = PERSUADE[npcId];
 		const trust = state.relations[npcId] ?? npc.initialTrust;
@@ -9816,13 +9895,13 @@ ${btn || ""}</div>`;
 		return `<h3>🎒 背包</h3><p style="font-weight:900;color:#f5d78a;margin:.1rem 0 .4rem">👛 錢包餘額 NT$ ${state.money.toLocaleString()}</p>
 ${row("✍️", "委託書", `已點頭 ${persuadedCount()} 位 · 動員 ${mobilizeCount().toLocaleString()}／${MOBILIZE_GOAL.toLocaleString()}`, null,
 			`<button data-pack="mobilize">看進度</button>`)}
-${row("☕", "咖啡", "請同事喝，拉近關係；自己喝精力 +8", "coffee",
+${row("☕", "咖啡", "說服時用：午休時間 +8 秒", "coffee",
 			`<button data-pack="coffee" ${state.items.coffee ? "" : "disabled"}>自己喝</button>`)}
-${row("🍙", "御飯糰", "請同事吃；自己吃精力 +10", "onigiri",
+${row("🍙", "御飯糰", "說服時用：一次撥開畫面上所有場面話", "onigiri",
 			`<button data-pack="onigiri" ${state.items.onigiri ? "" : "disabled"}>自己吃</button>`)}
-${row("🥚", "茶葉蛋", "請同事吃；自己吃精力 +5", "egg",
+${row("🥚", "茶葉蛋", "說服時用：泡泡放慢 6 秒", "egg",
 			`<button data-pack="egg" ${state.items.egg ? "" : "disabled"}>自己吃</button>`)}
-${row("🧋", "珍珠奶茶", "請同事喝；自己喝精力 +7", "tea",
+${row("🧋", "珍珠奶茶", "說服時用：下一次說錯話不扣時間", "tea",
 			`<button data-pack="tea" ${state.items.tea ? "" : "disabled"}>自己喝</button>`)}
 ${row("🔦", "手機燈", state.phoneLight ? "亮著，夜晚看得清一點" : "夜晚照明，結尾大家一起舉燈", null,
 			`<button data-pack="light">${state.phoneLight ? "關燈" : "開燈"}</button>`)}
@@ -11634,7 +11713,7 @@ ${L.saved ? `<button data-app="action">✅ 回任務清單看下一步</button><
 	const BTN_ICONS = [["關閉", "✕ "], ["繼續", "▶ "], ["重玩", "🔁 "], ["回標題", "🏠 "], ["自由探索", "🚶 "], ["傳送", "✦ "], ["送出", "📨 "], ["檢舉", "🚩 "], ["導航", "🧭 "], ["詳情", "🔍 "], ["確定", "✓ "], ["取消", "✕ "], ["簽", "✍️ "], ["捐", "💛 "], ["休息", "😴 "], ["開始", "▶ "], ["跳過", "⏩ "], ["知道了", "✓ "], ["查看", "👀 "], ["領取", "🎁 "], ["購買", "🛒 "], ["吃", "🍽️ "]];
 	function decorateButtons(root) {
 		(root || document).querySelectorAll("button").forEach((b) => {
-			if (b.closest("#dialogue-choices") || b.dataset.icoDone) return;
+			if (b.closest("#dialogue-choices, #pz, #wg-hud, #btn-trial") || b.dataset.icoDone) return;
 			const t = b.textContent.trim();
 			if (!t || /^[\p{Extended_Pictographic}✕✓✦▶‹›]/u.test(t)) { b.dataset.icoDone = "1"; return; }
 			const hit = BTN_ICONS.find(([k]) => t.startsWith(k) || t.includes(k));
@@ -12492,9 +12571,7 @@ ${chapterSelectHtml()}
 		const step = currentStep();
 		toast(state.completed
 			? `故事停在 1/10 前夕，自由探索中。\n🎯 通關目標：說服 6 位同事出席或委託（${persuadeGoalText()}），迎接 1/10。迷路按 🎯 自動任務，自動前往主線目標。`
-			: `🎯 通關目標：說服 6 位同事出席或委託（${persuadeGoalText()}），動員達標，迎接 1/10。\n` +
-				(state.questIdx === 0 ? "序章・共體時艱：2023 年，我們忍了。先想起忍過什麼。" : currentQuest().id.startsWith("B") ? "黑箱、集結與打壓——條文呢？為什麼不能說？" : state.route === "A" ? "你是沒光科技的一名員工。風向亂了，同事還在等你把話說清楚。" : "你是匿名自救會成員。今晚，你要把話說清楚。") +
-				`\n➡️ 下一步：${step.objective}（跟著金色路徑，迷路按 🎯 自動任務）`, 7200);
+			: "跟著金色路徑走，或點上面的目標，會自動走過去。", 4200);
 	}
 	function syncSoundButtons() {
 		const sb = $("#btn-sound"); if (sb) { sb.classList.toggle("muted", !settings.sound); const u = sb.querySelector("use"); if (u) u.setAttribute("href", settings.sound ? "#ico-sound" : "#ico-mute"); const l = sb.querySelector(".ui-lbl"); if (l) l.textContent = settings.sound ? "聲音" : "靜音"; }
@@ -12572,6 +12649,30 @@ ${chapterSelectHtml()}
 	applyQuality();
 	applyFontScale();
 	const clock = new three.Clock();
+	// Everything assets/toy.js (models) and assets/play.js (persuasion game) need.
+	window.WG = {
+		trial: false, three, scene, camera, renderer, sun, hemi, figures: allFigures, player, colliders, cutawayWalls, settings,
+		keep: [markerGem, markerRing, tapRing, motes, ...envSpotRings.map((r) => r.ring)],
+		get spotRings() { return envSpotRings.map((r) => r.ring); },
+		get state() { return state; },
+		get playing() { return playing; },
+		get modalOpen() { return modalOpen; }, set modalOpen(v) { modalOpen = v; },
+		addCollider, ensureEnhanced, startRoute, showTitle, playHeroAction, stopHeroAction: () => { heroAction = null; },
+		speaking: (id) => voiceSpeakingId === id || lineSpeakingId === id,
+		sfx, playSfxFile, stopInnerVoice, unlockAudio,
+		oneshot: (k, vol = .5) => { const el = oneshotEls[k]; if (el && settings.sound) { el.volume = Math.min(1, vol * (settings.volume ?? .9)); try { el.currentTime = 0; } catch {} el.play()?.catch?.(() => {}); } },
+		voice: (file, id, done) => { if (settings.sound) playVoiceFile(file, id, done); else if (done) setTimeout(done, 1600); }, stopVoice,
+		PERSUADE, NPCS, ZONE_X, persuadeSuccess, persuadedIds: () => Object.keys(state.mobilize.persuaded), mobilizeCount, MOBILIZE_GOAL,
+		currentStep, hintToObjective, nearestInteractable, refreshHud, toast, openPhone, beatUnlocked, TARGETS, nextColleague, walkTo, NPC_APPROACH,
+		camReset: () => { camYaw = player.heading; camPosSmooth.copy(camera.position); },
+		enterTrial: () => {
+			ensureEnhanced(); state = freshState("A"); window.WG.trial = true; playing = true; modalOpen = true;
+			$("#title-screen").classList.add("hidden"); unlockAudio();
+		},
+		leaveTrial: () => { window.WG.trial = false; state = loadSave("A") || freshState("A"); showTitle(); }
+	};
+	window.WGToy?.init(window.WG);
+	window.WGPlay?.init(window.WG);
 	let frameCount = 0;
 	let hudTick = 0;
 	function animate() {
@@ -12819,6 +12920,8 @@ ${chapterSelectHtml()}
 		markerGem.rotation.y = t * 2.2;
 		markerGem.position.y = 2.35 + (settings.reduceMotion ? 0 : Math.sin(t * 2.4) * .14);
 		markerRing.scale.setScalar(1 + (settings.reduceMotion ? 0 : Math.sin(t * 3) * .08));
+		window.WGToy?.update(dt, t, dayF);
+		window.WGPlay?.update(dt, t);
 		motes.rotation.y = settings.reduceMotion ? 0 : t * .006;
 		if (frameCount++ % 90 === 0) renderer.shadowMap.needsUpdate = true;
 		// phone expanded over a blurred backdrop: render the world at a
