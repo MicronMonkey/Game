@@ -330,7 +330,9 @@
     e.addEventListener("pointerup", up); e.addEventListener("pointercancel", up); e.addEventListener("contextmenu", (x) => x.preventDefault());
     $(".pz-bubs").append(e); S.bubs.push(b); Snd.play("talk", S.L.pitch); S.npc.talkT = .35;
   }
-  function kill(b, c) { b.dead = true; b.e.classList.add(c); setTimeout(() => b.e.remove(), 420); S.bubs.splice(S.bubs.indexOf(b), 1); }
+  // 縮放消失時以自己的中心為準，不會飄走
+  function pivot(e) { const r = e.getBoundingClientRect(); e.style.transformOrigin = `${r.x + r.width / 2 - e.offsetLeft}px ${r.y + r.height / 2 - e.offsetTop}px`; }
+  function kill(b, c) { b.dead = true; pivot(b.e); b.e.classList.add(c); setTimeout(() => b.e.remove(), 420); S.bubs.splice(S.bubs.indexOf(b), 1); }
   function pop(b, me) { kill(b, "pop"); if (me) { hit(true); Snd.play("pop", S.combo - 1); buzz(12); S.npc.hop(.25); } }
   function caught(b) {
     kill(b, "got"); hit(true); S.got.push(b.d); hearts(); Snd.play("truth", S.got.length - 1); buzz([20, 30, 50]); S.lock = S.t + (b.d.v ? .9 : .5); S.wait = 0; S.spawn = 1.1; if (S.time < S.max) plus(TUNE.truthBonus);
@@ -590,7 +592,7 @@
       h.innerHTML = `<div class="r1"><button id="wg-goal"><small>現在的目標</small><b></b><em></em></button><button id="wg-menu" aria-label="選單"><i></i><i></i><i></i><u></u></button></div>
         <div id="wg-team"></div><div id="wg-sheet"></div>`;
       document.querySelector("#hud").prepend(h); const it = document.createElement("div"); it.id = "wg-items"; h.append(it);
-      h.querySelector("#wg-goal").onclick = () => G.hintToObjective(); h.querySelector("#wg-menu").onclick = () => h.classList.toggle("open");
+      h.querySelector("#wg-goal").onclick = () => { if (G.state.completed && !G.nextColleague()) G.walkTo(34, 3.4, "spot:lightUp"); else G.hintToObjective(); }; h.querySelector("#wg-menu").onclick = () => h.classList.toggle("open");
       const sh = h.querySelector("#wg-sheet"); for (const [id, n] of [["btn-quests", "任務"], ["btn-phone", "手機"], ["btn-bag", "背包"], ["minimap-btn", "地圖"], ["btn-ach", "成就"], ["btn-pause", "設定"]]) { const b = document.createElement("button"); b.textContent = n; b.dataset.k = id; b.onclick = () => { h.classList.remove("open"); document.getElementById(id).click(); }; sh.append(b); }
       this.h = h; document.body.classList.add("wg-ui");
     },
@@ -598,7 +600,7 @@
       if ((this.t -= dt) > 0 || !this.h || !G.playing || S) return; this.t = .5; const st = G.currentStep(), h = this.h, g = h.querySelector("#wg-goal"), own = G.persuadedIds(), done = G.state.completed;
       let txt, em; const nx = done && G.nextColleague();
       if (st) { const q = G.TARGETS[st.target], d = q ? Math.round(Math.hypot(q.pos.x - G.player.pos.x, q.pos.z - G.player.pos.z)) : 0; txt = st.objective; em = `${d} 公尺・點這裡自動走過去`; }
-      else if (nx) { txt = `說服${G.NPCS.find((n) => n.id === nx).name}，拿到「${ABILITY[nx].n}」`; em = "點這裡自動走過去"; } else { txt = "六位都到齊了，迎接 1/10"; em = "自由走走"; }
+      else if (nx) { txt = `說服${G.NPCS.find((n) => n.id === nx).name}，拿到「${ABILITY[nx].n}」`; em = "點這裡自動走過去"; } else { txt = "六位都到齊了，到廣場舉起手機燈"; em = "點這裡自動走過去"; }
       const m = G.mobilizeCount(), key = txt + em + m + own.join() + JSON.stringify(G.state.items); if (key === this.key) return; this.key = key;
       g.querySelector("b").textContent = txt; g.querySelector("em").textContent = em; g.style.setProperty("--m", m / G.MOBILIZE_GOAL);
       h.querySelector("#wg-team").innerHTML = `<span class="m"><b>${m.toLocaleString()}</b> / ${G.MOBILIZE_GOAL.toLocaleString()} 人</span>` + Object.keys(ABILITY).map((k) => `<button data-k="${k}" class="${own.includes(k) ? "on" : ""}">${face(k)}</button>`).join("");

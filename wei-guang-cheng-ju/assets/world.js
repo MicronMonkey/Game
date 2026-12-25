@@ -99,6 +99,7 @@
     if (G.bus) { bus.visible = true; bus.position.set(G.bus.position.x, 0, 11.9); bus.rotation.y = G.bus.rotation.y; }
     if (!on) return;
     if (!update.tip && !G.modalOpen && (update.w = (update.w || 0) + dt) > 9) { update.tip = 1; let s = 0; try { s = localStorage.getItem("wg-lamp-tip"); localStorage.setItem("wg-lamp-tip", "1"); } catch (e) {} if (!s) G.toast("熄掉的小燈走近就會亮，裡面藏著一個人的心聲，還有道具。", 5200); }
+    if (G.state.completed && !G.spots.some((s) => s.id === "lightUp")) G.spots.push({ id: "lightUp", label: "舉起手機燈（點燈結局）", x: 34, z: 2.4, r: 2.1 });
     if (update.st !== G.state) { update.st = G.state; sync(); hud(true); }
     // 鏡頭挖洞：看向主角的視線上，擋路的東西不畫
     U.uP.value.set(p.x, 1.25, p.z); const room = p.z < 7.9 && zoneAt(p.x, p.z) !== "plaza"; U.uIn.value = room && G.camera.position.z > 7.2 ? 1 : 0;

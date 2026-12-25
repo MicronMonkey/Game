@@ -19,9 +19,13 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), re = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
   const HTML = `<div class="bt-f"></div>
     <div class="pz-top"><div class="pz-time"><i></i><div class="bar"><u></u></div><b></b></div><div class="bt-sub"></div></div>
-    <button class="pz-x" aria-label="離開">✕</button><div class="pz-combo"></div><div class="pz-plus"></div><div class="bt-word"></div>
+    <button class="pz-x" aria-label="離開">✕</button><div class="pz-combo"></div><div class="pz-plus"></div><div class="bt-word"></div><p class="bt-cap"></p>
     <div class="pz-low"><div class="pz-tip"></div><div class="pz-act"></div></div><div class="pz-card"></div>`;
 
+  /* 其他檔案可以加關卡（結局在 finale.js） */
+  const KIND = {};
+  const H = { get B() { return B; }, get field() { return $(".bt-f"); }, q: (s) => root.querySelector(s), put, solo, card, closeCard: () => closeCard(), combo, word, quit, start, tip, act: (h) => { $(".pz-act").innerHTML = h; }, sub: (h) => { $(".bt-sub").innerHTML = h; }, shake: (v) => { B.shake = v; },
+    time: (n, k, v) => { $(".pz-time i").textContent = n; $(".pz-time u").style.transform = `scaleX(${k})`; $(".pz-time b").textContent = v; $(".pz-time").classList.remove("low"); }, caption: (x, big) => { const e = $(".bt-cap"); e.textContent = x || ""; e.className = "bt-cap" + (big ? " big" : ""); void e.offsetWidth; if (x) e.classList.add("go"); } };
   /* ---------- 共用 ---------- */
   function tip(t, c) { const e = $(".pz-tip"); if (e.dataset.t === t) return; e.dataset.t = t; e.className = "pz-tip " + (c || ""); e.textContent = t; if (t) re(e, "go"); }
   function plus(t, bad) { const e = $(".pz-plus"); e.textContent = t; e.classList.toggle("bad", !!bad); re(e, "go"); }
@@ -38,9 +42,9 @@
     if (!Toy.sets.studio || !window.WGWorld.ready || P.active) return false; if (B) clean();
     G.stopInnerVoice(); G.modalOpen = true; document.body.classList.add("pz-on"); root.className = "on " + kind; $(".bt-f").innerHTML = ""; $(".pz-act").innerHTML = ""; $(".pz-tip").dataset.t = ""; $(".pz-tip").textContent = ""; $(".bt-sub").innerHTML = "";
     B = { kind, ph: "intro", t: 0, combo: 0, max: 0, last: -9, extra: new Set(), rooms: new Set(), hid: new Set(), shake: 0, cam: { p: new T.Vector3(), l: new T.Vector3() }, want: { p: new T.Vector3(), l: new T.Vector3() } };
-    P.Snd.start(); P.Snd.level(0); (kind === "spam" ? spamInit : runInit)(); return true;
+    P.Snd.start(); P.Snd.level(0); $(".bt-cap").className = "bt-cap"; $(".bt-word").className = "bt-word"; (kind === "spam" ? spamInit : kind === "run" ? runInit : () => KIND[kind].init(H))(); return true;
   }
-  function clean() { if (!B) return; P.Snd.dim(0); G.stopVoice(); [...B.extra].forEach(drop); B.rooms.forEach((r) => { r.position.x = 0; r.visible = false; }); B.hid.forEach((o) => { o.visible = true; }); const U = Toy.U; U.uCool.value = 0; U.uR.value = 999; U.uGlow.value = 0; U.uNight.value = 0; U.uWorld.value = 0; U.uT.value.set(1, 1, 1); U.uSn.value = 0; U.uCut.value = 0; Toy.tint(); closeCard(); B = null; }
+  function clean() { if (!B) return; P.Snd.dim(0); G.stopVoice(); [...B.extra].forEach(drop); B.rooms.forEach((r) => { r.position.x = 0; r.visible = false; }); B.hid.forEach((o) => { o.visible = true; }); const U = Toy.U; U.uCool.value = 0; U.uR.value = 999; U.uGlow.value = 0; U.uNight.value = 0; U.uWorld.value = 0; U.uT.value.set(1, 1, 1); U.uSn.value = 0; U.uCut.value = 0; U.uN.value = 0; Toy.tint(); closeCard(); B = null; }
   function quit() { const tr = G.trial; clean(); P.Snd.stop(); root.className = ""; document.body.classList.remove("pz-on"); G.modalOpen = false; if (tr) return G.leaveTrial(); G.camReset(); G.refreshHud(); }
   function keep(k, r) { const o = "SAB"; if (!best[k] || o.indexOf(r) < o.indexOf(best[k])) best[k] = r; try { localStorage.setItem("wg-battle", JSON.stringify(best)); } catch (e) {} }
   function finish(r, title, lines, again) {
@@ -72,7 +76,9 @@
     e.addEventListener("pointerdown", (ev) => { ev.preventDefault(); tap(c); }); $(".bt-f").append(e); B.list.push(c);
   }
   const nameOf = (k) => (G.NPCS.find((n) => n.id === k) || { name: { cf: "產線同事", cm: "廠務同事", clerk: "店員小琪", reporter: "記者", auntie: "早餐店阿姨" }[k] || "同事" }).name;
-  function gone(c, cls) { c.dead = 1; c.e.classList.add(cls); setTimeout(() => c.e.remove(), 380); B.list.splice(B.list.indexOf(c), 1); }
+  // 縮放消失時以自己的中心為準，不會飄走
+  function pivot(e) { const r = e.getBoundingClientRect(); e.style.transformOrigin = `${r.x + r.width / 2 - e.offsetLeft}px ${r.y + r.height / 2 - e.offsetTop}px`; }
+  function gone(c, cls) { c.dead = 1; pivot(c.e); c.e.classList.add(cls); setTimeout(() => c.e.remove(), 380); B.list.splice(B.list.indexOf(c), 1); }
   function gas(v) { B.gas = clamp(B.gas + v, 0, 100); const u = $(".gas u"); if (u) u.style.width = B.gas + "%"; if (B.gas >= 100 && B.ph === "fall") boss(); }
   function hurt(v, txt) { B.hp = Math.max(0, B.hp - v); B.bad++; hpBar(); combo(false); B.shake = .12; B.hero.hop(1); B.hero.pose("scared"); B.hero.face("shock", .7); setTimeout(() => B && B.hero && B.ph !== "win" && B.hero.pose("sit"), 700); P.Snd.play("bad"); G.playSfxFile("thud", { vol: .5 }); buzz([40, 30, 40]); if (txt) tip(txt); if (B.hp <= 0) lose(); }
   function tap(c) {
@@ -166,19 +172,21 @@
 
   /* ---------- 每一格 ---------- */
   function update(dt, t) {
-    if (!B) return; B.t += dt; P.Snd.tick(); solo(); (B.kind === "spam" ? spamTick : runTick)(dt, t); if (!B) return;
+    if (!B) return; B.t += dt; P.Snd.tick(); solo(); G.camera.position.copy(B.cam.p); G.camera.lookAt(B.cam.l); G.camera.updateMatrixWorld(); (B.kind === "spam" ? spamTick : B.kind === "run" ? runTick : KIND[B.kind].tick)(dt, t); if (!B) return;
     const k = B.kind === "run" ? 1 - Math.exp(-dt * 16) : 1 - Math.exp(-dt * 4); if (B.kind === "run") { B.cam.p.x = B.want.p.x; B.cam.l.x = B.want.l.x; } B.cam.p.lerp(B.want.p, k); B.cam.l.lerp(B.want.l, k); B.shake = Math.max(0, B.shake - dt * .3); G.camera.position.copy(B.cam.p); if (B.shake && !G.settings.reduceMotion) { G.camera.position.y += (Math.random() - .5) * B.shake; G.camera.position.z += (Math.random() - .5) * B.shake; } G.camera.lookAt(B.cam.l);
   }
 
   window.WGBattle = {
-    get active() { return !!B; }, get B() { return B; }, start, update, quit, move, LEGS, RUN, WAVES,
+    get active() { return !!B; }, get B() { return B; }, start, update, quit, move, add: (k, m) => { KIND[k] = m; }, LEGS, RUN, WAVES,
     init(g) {
       G = g; T = g.three; P = window.WGPlay; Toy = window.WGToy; root = document.createElement("div"); root.id = "bt"; root.innerHTML = HTML; document.getElementById("app").append(root); $(".pz-x").onclick = quit; try { best = JSON.parse(localStorage.getItem("wg-battle") || "{}"); } catch (e) {}
       for (const n of ["cone", "barrier", "boxes", "scooter", "sheet"]) Toy.setsReady.then(() => Toy.load(n)).catch(() => {});
-      let sx = 0, sy = 0, on = false; const f = $(".bt-f"); f.addEventListener("pointerdown", (e) => { if (!B || B.kind !== "run") return; sx = e.clientX; sy = e.clientY; on = true; if (B.pass && !B.pass.done) { on = false; baton(); } });
+      let sx = 0, sy = 0, on = false; const f = $(".bt-f"); f.addEventListener("pointerdown", (e) => { if (B && KIND[B.kind]) { e.preventDefault(); KIND[B.kind].press(e.clientX, e.clientY); return; } if (!B || B.kind !== "run") return; sx = e.clientX; sy = e.clientY; on = true; if (B.pass && !B.pass.done) { on = false; baton(); } });
       const mv = (e) => { if (!on) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 34 || dy < -34) { on = false; move(dy < -34 && Math.abs(dy) > Math.abs(dx) ? "u" : dx < 0 ? "l" : "r"); } }; f.addEventListener("pointermove", mv); f.addEventListener("pointerup", () => { on = false; });
-      addEventListener("keydown", (e) => { const k = { ArrowLeft: "l", a: "l", ArrowRight: "r", d: "r", ArrowUp: "u", w: "u", " ": "u" }[e.key]; if (B && k) { e.preventDefault(); move(k); } });
-      for (const [id, k] of [["btn-spam", "spam"], ["btn-run", "run"]]) { const b = document.getElementById(id); if (!b) continue; Promise.all([Toy.setsReady]).then(() => { const w = setInterval(() => { if (window.WGWorld.ready && Toy.glb.sheet) { clearInterval(w); b.disabled = false; b.querySelector("em").textContent = best[k] ? "最佳 " + best[k] : "開始"; } }, 400); }); b.onclick = () => { document.getElementById("mini-games").classList.remove("on"); window.WGOpen.stop(); G.enterTrial(); start(k); }; }
+      addEventListener("keydown", (e) => { if (B && KIND[B.kind] && !e.repeat && (e.key === " " || e.key === "Enter") && !$(".pz-card.on")) { e.preventDefault(); KIND[B.kind].press(); return; } const k = { ArrowLeft: "l", a: "l", ArrowRight: "r", d: "r", ArrowUp: "u", w: "u", " ": "u" }[e.key]; if (B && k) { e.preventDefault(); move(k); } });
+      for (const k in KIND) KIND[k].boot(g);
+      for (const [id, k] of [["btn-spam", "spam"], ["btn-run", "run"], ["btn-end", "end"]]) { const b = document.getElementById(id); if (!b) continue; Promise.all([Toy.setsReady]).then(() => { const w = setInterval(() => { if (window.WGWorld.ready && Toy.glb.sheet) { clearInterval(w); b.disabled = false; b.querySelector("em").textContent = best[k] ? "最佳 " + best[k] : "開始"; } }, 400); }); if (k === "end") { let seen = "[]"; try { seen = localStorage.getItem("spark-endings") || "[]"; } catch (e) {} b.hidden = seen === "[]" && !window.__WG_PREVIEW; }   // 走完一次才出現，不提前劇透
+        b.onclick = () => { document.getElementById("mini-games").classList.remove("on"); window.WGOpen.stop(); G.enterTrial(); start(k); }; }
     }
   };
 })();

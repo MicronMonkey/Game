@@ -8658,7 +8658,7 @@ ${tile(state.energy, "精力")}
 				state.questIdx = QUESTS[state.route].length - 1;
 				save();
 				refreshHud();
-				openSummary();
+				if (!window.WGBattle?.start("end")) openSummary();
 			};
 			if (quest.id === "B04") {
 				state.blackboxDone = true;
@@ -8844,6 +8844,7 @@ ${tile(state.energy, "精力")}
 	}
 	function shopInteract(id) {
 		if (modalOpen) return;
+		if (id === "lightUp") { if (!window.WGBattle?.start("end")) openSummary(); return; }
 		if (id === "clerk") {
 			const chats = [
 				"夜班下班的人都這個時間來買咖啡。摩天輪昨晚亮到很晚，你有看到嗎？",
@@ -12676,7 +12677,14 @@ ${chapterSelectHtml()}
 			ensureEnhanced(); state = freshState("A"); window.WG.trial = true; playing = true; modalOpen = true;
 			$("#title-screen").classList.add("hidden"); unlockAudio();
 		},
-		DEBATE_ROUNDS, gainEvidence,
+		DEBATE_ROUNDS, gainEvidence, openSummary, spots: SHOP_SPOTS,
+		// 點燈結局需要的成果；試玩時當作六位都到
+		endingInfo: () => {
+			const days = daysUntilReal("2027-01-10");
+			if (window.WG.trial) return { id: "torch", ids: Object.keys(PERSUADE), mob: MOBILIZE_GOAL, goal: MOBILIZE_GOAL, lamps: 24, title: ["🔥 微光守護者", ""], days };
+			const e = computeEnding(); state.ending = e.id; save(); recordEnding(e.id);
+			return { id: e.id, ids: Object.keys(state.mobilize.persuaded), mob: mobilizeCount(), goal: MOBILIZE_GOAL, lamps: (state.fun.lamps || []).length, title: computeTitle(), days };
+		},
 		// 洗版大戰、夜班衝刺的獎勵：沿用原本辯論和接龍的紀錄
 		battleDone: (kind, rank) => {
 			const before = mobilizeCount();

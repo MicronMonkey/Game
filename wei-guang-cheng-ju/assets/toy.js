@@ -17,7 +17,7 @@
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U, { uFull: mat.userData.full });
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWG;")
-        .replace("#include <project_vertex>", "#include <project_vertex>\nvWG = (modelMatrix * vec4(transformed, 1.)).xyz;");
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvec4 wgP = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwgP = instanceMatrix * wgP;\n#endif\nvWG = (modelMatrix * wgP).xyz;");
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWG; uniform vec3 uC; uniform float uR, uCool, uGlow, uNight; uniform int uN; uniform vec4 uL[12]; uniform float uLr, uRing, uFull, uCut, uIn, uWorld; uniform vec3 uP, uT; uniform int uSn; uniform vec4 uS[10];")
         .replace("#include <opaque_fragment>", `#include <opaque_fragment>
           { float d = distance(vWG.xz, uC.xz), w = smoothstep(uR, uR - 1.4, d), q = 0.;
