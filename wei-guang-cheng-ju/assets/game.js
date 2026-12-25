@@ -2379,7 +2379,7 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 		"story-b04b-hero.mp3": window.__WG_ASSET_099,
 		"story-b04b-an2.mp3": window.__WG_ASSET_100,
 	};
-	const voiceSrc = (file) => VOICE_ASSETS[file] || null;
+	const voiceSrc = (file) => (window.__WG_VOICE || {})[file] || VOICE_ASSETS[file] || null;
 	function playVoiceFile(file, speakerId, onEnd) {
 		if (!voiceSrc(file)) { stopVoice(); if (onEnd) setTimeout(onEnd, 1600); return; }
 		voicePrimeToken++;
@@ -2614,8 +2614,8 @@ st.socialLikes = st.socialLikes && typeof st.socialLikes === "object"? st.social
 	// Concern bubble: the worry itself, in words, above the head --
 	// no expression-reading step; you see what he fears, then talk.
 	// What each colleague gives once they are on your side (see assets/play.js).
-	const NPC_CONCERN_BUBBLE = { an: "🤝 看穿真心話", hao: "🤝 擋住視線", lin: "🤝 多聽一句",
-		mei: "🤝 午休加長", wu: "🤝 氣氛變慢", zhe: "🤝 刪掉錯的" };
+	const NPC_CONCERN_BUBBLE = { an: "🤝 看穿真心話", hao: "🤝 擋掉失誤", lin: "🤝 多聽一句",
+		mei: "🤝 時間加長", wu: "🤝 氣氛變慢", zhe: "🤝 刪掉錯的" };
 	function concernSprite(text) {
 		const c = document.createElement("canvas");
 		c.width = 512; c.height = 160;
@@ -9895,7 +9895,7 @@ ${btn || ""}</div>`;
 		return `<h3>🎒 背包</h3><p style="font-weight:900;color:#f5d78a;margin:.1rem 0 .4rem">👛 錢包餘額 NT$ ${state.money.toLocaleString()}</p>
 ${row("✍️", "委託書", `已點頭 ${persuadedCount()} 位 · 動員 ${mobilizeCount().toLocaleString()}／${MOBILIZE_GOAL.toLocaleString()}`, null,
 			`<button data-pack="mobilize">看進度</button>`)}
-${row("☕", "咖啡", "說服時用：午休時間 +8 秒", "coffee",
+${row("☕", "咖啡", "說服時用：時間 +8 秒", "coffee",
 			`<button data-pack="coffee" ${state.items.coffee ? "" : "disabled"}>自己喝</button>`)}
 ${row("🍙", "御飯糰", "說服時用：一次撥開畫面上所有場面話", "onigiri",
 			`<button data-pack="onigiri" ${state.items.onigiri ? "" : "disabled"}>自己吃</button>`)}

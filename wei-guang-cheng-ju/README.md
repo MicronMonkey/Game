@@ -13,14 +13,30 @@
 - `assets/play.css` — 上面這些的樣式
 - `assets/toy.js` — 把 Blender 做的人物和餐廳接進遊戲（走路、坐下等動作仍由 `game.js` 控制）
 - `assets/models/` — Blender 匯出的模型（.glb）和烤好光影的貼圖（.webp）
-- `assets/wg.woff` — Noto Sans CJK TC Black 子集（SIL OFL 1.1）；新台詞若有新字會改用系統字型
+- `assets/voice-new.js` — 新配音
+- `assets/wg.woff` — Noto Sans CJK TC Black 子集（SIL OFL 1.1）；新台詞若有新字，重跑 `blender/font.py`
 - `blender/` — 產生模型的 Blender 程式，遊戲執行時用不到
 
 ## 說服玩法
 
-每位同事頭上標著「說服後能得到什麼」。流程：聽出 3 句真心話（場面話點掉、會發抖的按住聽完）→ 從三句回應挑一句 → 專屬最後一關（小安：趁主管沒看時說悄悄話；志豪：陪他填委託書）。
-成功後加入隊伍，能力在之後每一場都有效。目前小安、志豪是新玩法，其他四位暫時沿用原本的對話選擇。
-首頁紅色按鈕是試玩入口，不會動到存檔。
+主線是探索整個世界；說服是走到同事面前才會觸發的支線玩法，首頁「同場加映」也能單獨玩（不動到主線存檔，成績記在 `wg-persuade`）。
+
+流程：聽出 3 句真心話 → 從三句回應挑一句 → 專屬最後一關：
+
+| 同事 | 最後一關 | 加入後的能力 |
+|---|---|---|
+| 林小安 | 趁主管沒看時說悄悄話 | 真心話發金光 |
+| 陳志豪 | 陪他填委託書 | 每場第一次失誤不算 |
+| 小林 | 翻資料夾，留下會員證明 | 真心話更常出現 |
+| 阿美姊 | 照單子出餐 | 時間多 10 秒 |
+| 阿哲 | 擋通知讓他睡著 | 先刪掉一個錯的回應 |
+| 老吳 | 跟著步調散步 | 泡泡停留較久 |
+
+## 配音
+
+- `assets/voice-new.js` 的錄音會取代 `audio-*.js` 裡同檔名的原錄音；原錄音都還在。
+- **角色聲音的性別要對**：小安、小芸、阿美姊是女聲；主角、志豪、小林、阿哲、老吳是男聲。加新配音後請量音高確認（女聲約 180Hz 以上、男聲約 150Hz 以下）。
+- 小安原本 13 句是男聲，目前用 `voice/convert.py` 轉成女聲暫代，待換成 `voice/lines.md` 的新錄音。
 
 ## 重做模型
 
@@ -28,7 +44,8 @@
 
 1. 人物：`python blender/characters.py 輸出資料夾 [角色...]`
 2. 餐廳：`python blender/cafeteria.py 輸出資料夾 blender/img mesh`，再把 `mesh` 換成 `out`、`shell`、`props` 各跑一次（最後加取樣數，正式版用 40）
-3. `node blender/compress.mjs assets/models 輸出資料夾/*.glb`，貼圖直接複製
+3. 說服用的小場景：`python blender/sets.py 輸出資料夾 blender/img office|studio|plaza mesh`，再把 `mesh` 換成 `far`、`near`（取樣 24）
+4. `node blender/compress.mjs assets/models 輸出資料夾/*.glb`，貼圖直接複製
 
 ## 已知限制
 

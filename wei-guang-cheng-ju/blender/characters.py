@@ -18,6 +18,12 @@ CAST = {
     'hao': dict(skin='#e9b184', hair='messy', hc='#4d4058', top='#ffb347', stripe='#fff3dc', pants='#4c6472', shoe='#5b4638', glasses='#3b3345', fat=1.13, badge='#3f7de0', collar='#fff3dc'),
     'mei': dict(skin='#f3c39b', hair='scarf', hc='#7a4a34', top='#f27d72', pants='#6b5647', shoe='#ffffff', apron='#fff8ea', girl=1, fat=1.1, scarf='#ffd45c'),
     'zhou': dict(skin='#eeb88d', hair='side', hc='#7d7686', top='#f4f1ea', vest='#6b7690', pants='#39405c', shoe='#4a332c', tie='#36a37b', brow=-.25, fat=1.05, stache=1),
+    'lin': dict(skin='#ffdcbe', hair='curly', hc='#8a5a40', top='#a98be0', inner='#fff8ea', pants='#4c6472', shoe='#ffffff', badge='#57b6c9', hood='#9478cf', slim=.94, brow=.14),
+    'wu': dict(skin='#d99b6c', hair='guard', hc='#d9dce0', top='#8fa07a', pants='#5b5f4c', shoe='#4a332c', cap='#5d7355', fat=1.12, stache=1, collar='#a6b78f', belt='#4a3a2c', brow=.12),
+    'zhe': dict(skin='#f8cfa8', hair='beanie', hc='#6f5648', top='#5fae8d', inner='#fff8ea', pants='#4a4a5e', shoe='#ffc93c', cap='#ff8a5c', glasses='#3b3345', bags=1, slim=.95, brow=.1),
+    'yun': dict(skin='#ffdcbe', hair='pony', hc='#a8603f', top='#ff9fb8', pants='#6b5a8a', shoe='#ffffff', scarf2='#ffd45c', girl=1, slim=.93),
+    'chair': dict(skin='#eeb88d', hair='side', hc='#f3f1ea', top='#9fd0f2', vest='#33476b', pants='#39405c', shoe='#4a332c', fat=1.14, tie='#e8543f', brow=.05),
+    'tychair': dict(skin='#c98a5c', hair='short', hc='#3a3440', top='#4f79a8', pants='#39405c', shoe='#fff6ea', glasses='#c8ccd4', collar='#ffffff', badge='#ffc93c', brow=-.08),
     'cf': dict(skin='#ffdcbe', hair='bob', hc='#6a4538', top='#7fcfae', inner='#fffaf0', pants='#54496b', shoe='#fff3df', badge='#36a37b', girl=1, glasses='#a0563c', slim=.95),
     'cm': dict(skin='#d99b6c', hair='short', hc='#4a4254', top='#f27d72', pants='#39405c', shoe='#fff6ea', badge='#3f7de0', collar='#ffffff'),
 }
@@ -54,11 +60,35 @@ def hair(k, c):
         P = [shell(r=.46, low=-.27)] + [cap(h(s * .36, -.05, .02), h(s * .345, -.10, -.24), .115, .09) for s in (-1, 1)] + [cap(h(-.23, -.30, .185), h(.23, -.30, .185), .085)]
     elif k == 'scarf':
         P = [shell(low=-.17), ell(h(-.15, -.31, .17), (.16, .08, .075), (0, -.4, 0)), ell(h(.15, -.31, .17), (.16, .08, .075), (0, .4, 0))]
+    elif k == 'curly':
+        P = [shell(low=-.10)]
+        for i in range(26):
+            a, q = i * 2.4, i / 26
+            rr = .40 * math.sqrt(max(0, 1 - (q * .98) ** 2)); y = math.cos(a) * rr
+            z = .02 + q * .42
+            if y < -.22 and z < .17: z = .20
+            P.append(ell(h(math.sin(a) * rr, y, z), .098))
+    elif k in ('guard', 'beanie'):
+        P = [shell(low=-.10)] + [ell(h(s * .385, -.05, -.07), (.045, .07, .10)) for s in (-1, 1)]
+        if k == 'beanie': P += [ell(h(x, -.32, .16), (.10, .07, .075), (0, x * 2, 0)) for x in (-.18, -.02, .15)]
+    elif k == 'pony':
+        P = [shell(low=-.16), cap(h(-.28, -.26, .14), h(.06, -.34, .25), .07, .10), cap(h(.06, -.33, .26), h(.29, -.25, .13), .10, .06), cap(h(0, .40, .20), h(0, .60, .02), .10, .13), cap(h(0, .60, .02), h(.02, .56, -.26), .13, .03)]
     o = paint(blob(P, .014, 5, 2600), c['hc'], lambda v: 1.0 + .5 * sm(.12, .40, v.z - H.z) * sm(.4, -.3, v.y))
     out = [weights(o, lambda v: {'head': 1})]
     if k == 'bun':
         out.append(paint(tor(h(0, .055, .385), .10, .03, (.1, 0, 0)), '#ff8fa3'))
         out.append(paint(join([ell(h(.265, -.315, .20) + Vector((math.cos(a) * .036, 0, math.sin(a) * .036)), (.025, .018, .025), seg=10) for a in [i * math.tau / 5 for i in range(5)]]), '#ffc93c'))
+    if k == 'pony':
+        out.append(paint(tor(h(0, .42, .19), .085, .035, (math.pi / 2 - .5, 0, 0)), '#ffc93c'))
+    if k == 'guard':     # 老吳：警衛帽
+        out.append(paint(blob([cut(ell(h(0, .01, .17), (.455, .455, .33), seg=36), rbox(h(0, 0, -.34), (2, 2, 1), 0)), ell(h(0, 0, .38), (.47, .46, .12), (.10, 0, 0))], .014, 4, 1500), c['cap']))
+        out.append(paint(tor(h(0, .0, .19), .445, .028, (.04, 0, 0), s=(1, 1, 1.6)), '#3f4f3a'))
+        out.append(paint(blob([cut(ell(h(0, -.40, .165), (.33, .22, .035), (.16, 0, 0)), rbox(h(0, .12, .15), (2, .8, 1), 0))], .012, 3, 500), '#3b3345'))
+        out.append(paint(ell(h(0, -.445, .295), (.065, .025, .065), seg=16), '#ffd45c'))
+    if k == 'beanie':    # 阿哲：毛帽
+        out.append(paint(blob([cut(ell(h(0, .04, .16), (.455, .455, .37), (-.12, 0, 0), seg=36), rbox(h(0, 0, -.32), (2, 2, 1), 0, (-.12, 0, 0)))], .014, 4, 1300), c['cap']))
+        out.append(paint(tor(h(0, .03, .20), .445, .05, (-.12, 0, 0), s=(1, 1, 1.35)), '#ffb08a'))
+        out.append(paint(ell(h(0, .09, .55), .088, seg=16), '#fff3dc'))
     if k == 'scarf':
         s = cut(ell(h(0, .03, .05), (.468, .46, .45), seg=36), ell(h(0, -.52, -.08), (.42, .36, .36)), rbox(h(0, 0, -.62), (2, 2, 1), 0))
         out.append(paint(blob([s, ell(h(0, .45, .02), (.1, .06, .08)), cap(h(-.03, .46, 0), h(-.14, .5, -.16), .05, .035), cap(h(.03, .46, 0), h(.13, .5, -.17), .05, .035)], .014, 3, 1700), c['scarf']))
@@ -150,10 +180,18 @@ def body(c):
         for s in (-1, 1):
             pts = [(s * .16, .23, .94), (s * .17, .10, 1.005), (s * .175, -.06, .985), (s * .18, -.165, .90), (s * .19, -.215, .78), (s * .205, -.205, .66)]
             add(blob([cap(a, b, .034, seg=12) for a, b in zip(pts, pts[1:])], .011, 3, 360), '#e4633f')
+    if c.get('hood'):
+        add(blob([tor((0, .10, .985), .185, .075, (-.35, 0, 0), s=(1.05, 1, 1)), ell((0, .235, .93), (.17, .09, .13))], .013, 4, 900), c['hood'])
+        for s in (-1, 1): add(cap((s * .06, fy(.93, .018, s * .06), .93), (s * .065, fy(.80, .02, s * .065), .80), .010, seg=8), '#ffffff')
+    if c.get('scarf2'):
+        add(blob([tor((0, -.01, 1.01), .155, .062, (.1, 0, 0)), cap((.07, -.17, .98), (.10, fy(.80, .02, .10), .80), .052, .042)], .012, 4, 800), c['scarf2'])
+    if c.get('belt'):
+        add(tor((0, 0, .535), .283 * fat, .026, s=(1, .95, 1)), c['belt']); add(rbox((0, fy(.54, .025), .535), (.085, .03, .06), .012), '#ffd45c')
+        add(rbox((.12, fy(.84, .012, .12), .84), (.10, .02, .075), .01, (.25, 0, .2)), '#ffd45c')
     if c.get('apron'):
         q = lathe([(r * fat * 1.06 + .006, z) for r, z in prof[1:6]], seg=36, sy=ry + .03)
         sd = q.modifiers.new('s', 'SOLIDIFY'); sd.thickness = .018; apply_mods(q)
-        add(blob([cut(q, rbox((0, .36, .7), (1, .6, 1), 0)), rbox((0, fy(.55, .045), .47), (.42, .035, .24), .017, (-.05, 0, 0))], .0125, 3, 1300), c['apron'])
+        add(blob([cut(q, rbox((0, .36, .7), (1, .6, 1), 0)), rbox((0, fy(.55, .045), .47), (.42, .035, .24), .017, (-.05, 0, 0))], .0125, 3, 1300), tuple(x * 1.45 for x in lin(c['apron'])))
         add(rbox((0, fy(.56, .055), .58), (.19, .02, .10), .02), '#ffd45c')
         for s in (-1, 1): add(cap((s * .12, -.14, .975), (s * .15, fy(.82, .0), .83), .017, seg=8), c['apron'])
     return out
@@ -202,6 +240,8 @@ def face(c):
     F['mouthO'] = paint(ell(at(0, mz - .005, -.008), (.034, .02, .042), seg=16), '#7d2b32')
     g = cut(ell(at(0, mz + .02, -.012), (.078, .03, .085), seg=24), rbox(at(0, mz + .12, 0), (.4, .4, .2), 0))
     F['mouthBig'] = join([paint(g, '#7d2b32'), paint(ell(at(0, mz - .043, .008), (.042, .014, .024), seg=12), '#ff8f8a'), paint(rbox(at(0, mz + .006, .010), (.098, .03, .024), .008), '#ffffff')])
+    if c.get('bags'):    # 熬夜黑眼圈
+        F['blushBagL'], F['blushBagR'] = [paint(tor(at(s * ex, ez - .015, .001), .060, .010, (math.pi / 2, 0, s * .36), arc=math.pi * .7, a0=math.pi * 1.15), '#b98aa0') for s in (-1, 1)]
     if c.get('glasses'):
         P = [tor(at(s * ex, ez, .038), .092, .0145, (math.pi / 2, 0, s * .22), s=(1.05, .95, 1)) for s in (-1, 1)]
         P += [cap(at(-.062, .012, .044), at(.062, .012, .044), .012, seg=8)] + [cap(at(s * (ex + .095), .01, .03), H + Vector((s * .425, -.02, .01)), .0125, seg=8) for s in (-1, 1)]

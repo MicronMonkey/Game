@@ -5,7 +5,7 @@
   "use strict";
   const DIR = "assets/models/";
   // 遊戲角色 -> 模型。還沒重做的角色先不換
-  const CAST = { hero: "hero", an: "an", hao: "hao", mei: "mei", zhou: "zhou", cf: "cf", cm: "cm", walker1: "cf", walker2: "cm", walker3: "an" };
+  const CAST = { hero: "hero", an: "an", hao: "hao", mei: "mei", zhou: "zhou", lin: "lin", wu: "wu", zhe: "zhe", yun: "yun", chair: "chair", tychair: "tychair", cf: "cf", cm: "cm", walker1: "cf", walker2: "cm", walker3: "an" };
   let T, G, env;
   const glb = {}, toys = new Map();
   // 微光：uR 半徑內是暖色，半徑外是冷色；波前有一圈金光
@@ -145,7 +145,15 @@
     C.forEach((c) => G.addCollider(...c));
   }
 
+  /* 說服玩法用的小場景：平常收起來，不佔效能 */
+  async function loadSet(k) {
+    const tex = (n) => new T.TextureLoader().loadAsync(`${DIR}set_${k}_${n}.webp`).then((t) => { t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; });
+    const [g, far, near] = await Promise.all([load("set_" + k), tex("far"), tex("near")]);
+    g.traverse((m) => { if (m.isMesh) m.material = spark(new T.MeshBasicMaterial({ map: m.name === "far" ? far : near, toneMapped: false, fog: false })); });
+    g.visible = false; G.scene.add(g); Toy.sets[k] = g;
+  }
   const Toy = {
+    sets: {}, setsReady: null, tint: (c) => { for (const k in MATS) MATS[k].color.set(c || 0xe9e4de); },
     U, toys, room, make, load, ready: null, glb,
     init(g) {
       G = g; T = g.three; U.uC.value = new T.Vector3();
@@ -154,6 +162,7 @@
       Toy.ready = Promise.all(names.map(load)).then(() => { Object.keys(CAST).forEach(dress); });
       // 餐廳要等舊場景蓋完再換，才知道要藏哪些東西
       Toy.roomReady = new Promise((ok) => { const t = setInterval(() => { G.ensureEnhanced(); clearInterval(t); cafeteria().then(ok, (e) => { console.warn("餐廳模型載入失敗，沿用舊場景", e); ok(); }); }, 950); });
+      Toy.setsReady = Toy.roomReady.then(() => Promise.all(["office", "studio", "plaza"].map((k) => loadSet(k).catch((e) => console.warn("場景載入失敗", k, e)))));
       Toy.ready.catch((e) => console.warn("人物模型載入失敗，沿用舊人物", e));
     },
     update(dt, t, dayF) {

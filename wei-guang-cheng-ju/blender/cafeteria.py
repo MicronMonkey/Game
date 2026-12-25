@@ -251,6 +251,7 @@ def light():
     o = bpy.data.objects.new('s', s); o.rotation_euler = (-.85, .35, 0); sc.collection.objects.link(o)       # 從敞開的天花板斜照
 
 
+NAME = 'cafeteria'
 SIZE = int(os.environ.get('SIZE', 2048))
 ATLAS = {'out': ('out',), 'shell': ('shell',), 'props': ('props', 'wallL', 'wallR', 'wallF', 'lamps')}
 
@@ -277,9 +278,9 @@ def prune(o):
     dead = []
     for f in bm.faces:
         c, n = f.calc_center_median(), f.normal
-        if (n.z < -.7 and c.z < .5) or (n.z < -.95 and c.z < 1.2) or n.z < -.98 and c.z < 2.4 and o.name == 'shell': dead.append(f)
+        if (n.z < -.7 and c.z < .5) or (o.name in ('near', 'far') and n.y > .75 and c.y > .5) or (n.z < -.95 and c.z < 1.2) or n.z < -.98 and c.z < 2.4 and o.name == 'shell': dead.append(f)
         elif o.name == 'shell' and abs(c.z - .03) < .03 and n.z < .3: dead.append(f)          # 地磚側面
-        elif o.name == 'out' and n.y > .2: dead.append(f)                                    # 窗外布景的背面
+        elif o.name in ('out', 'far') and n.y > .2: dead.append(f)                                    # 窗外布景的背面
         elif o.name in ('wallL', 'wallR') and n.x * (-1 if o.name == 'wallL' else 1) > .7 and abs(c.x) > W: dead.append(f)
         elif o.name == 'shell' and n.y > .7 and c.y > D - .1 and c.y < D + .3: dead.append(f)
     bmesh.ops.delete(bm, geom=dead, context='FACES')
@@ -308,7 +309,7 @@ def bake(out, samples, which):
         nm = bpy.data.materials.new('baked_' + atlas)
         for o in sel: o['atlas'] = nm.name
         if which == 'mesh': continue
-        n = SIZE // 2 if atlas == 'out' else SIZE
+        n = SIZE // 2 if atlas in ('out', 'far') else SIZE
         img = bpy.data.images.new(atlas, n, n, float_buffer=True)
         ms = {m for o in sel for m in o.data.materials}
         for m in ms:
@@ -317,14 +318,14 @@ def bake(out, samples, which):
         o = join(sel)
         only(o)
         bpy.ops.object.bake(type='COMBINED', margin=5, use_clear=True)
-        save_png(img, os.path.join(out, f'caf_{atlas}.webp'))
+        save_png(img, os.path.join(out, ('caf' if NAME == 'cafeteria' else NAME) + f'_{atlas}.webp'))
         print('baked', atlas); return
     for o in objs:
         me = o.data; me.materials.clear(); me.materials.append(bpy.data.materials[o['atlas']])
         for p in me.polygons: p.material_index = 0
         me.uv_layers.remove(me.uv_layers['src'])
     only(objs[0], objs[1:])
-    bpy.ops.export_scene.gltf(filepath=os.path.join(out, 'cafeteria.glb'), use_selection=True, export_animations=False, export_normals=False, export_materials='EXPORT')
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out, NAME + '.glb'), use_selection=True, export_animations=False, export_normals=False, export_materials='EXPORT')
     print('tris', {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs})
 
 

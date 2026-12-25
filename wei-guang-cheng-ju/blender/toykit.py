@@ -151,6 +151,8 @@ def blob(parts, voxel=.016, smooth=6, tris=1500, fac=.5):
         d = o.modifiers.new('d', 'DECIMATE')
         d.ratio = tris / n
         apply_mods(o)
+    bm = bmesh.new(); bm.from_mesh(o.data)          # 法線一律朝外，薄片才不會變黑
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
     return o
 
 
